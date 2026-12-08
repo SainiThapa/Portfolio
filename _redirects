@@ -1,0 +1,15 @@
+# Old multi-page URLs -> sections of the new single-page portfolio
+/projects        /#projects    301!
+/projects.html   /#projects    301!
+/services        /#skills      301!
+/services.html   /#skills      301!
+/contact         /#contact     301!
+/contact.html    /#contact     301!
+/blog            /#about       301!
+/blog.html       /#about       301!
+/help            /             301!
+/help.html       /             301!
+/loading         /             301!
+/loading.html    /             301!
+/header          /             301!
+/header.html     /             301!
