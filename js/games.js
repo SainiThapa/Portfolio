@@ -196,7 +196,7 @@
     var mode = store('sl-mode') || 'cpu';
     var players, turn, busy, over, alive = true, cpuTimer = null;
 
-    el.innerHTML = head('Snakes &amp; Ladders', 'Climb ladders, dodge snakes. Exact roll needed for 100; a 6 rolls again.',
+    el.innerHTML = head('Snakes &amp; Ladders', 'Climb ladders, dodge snakes. Land on your opponent to send them home! Exact roll needed for 100; a 6 rolls again.',
       seg('slMode', [['cpu', 'vs Computer'], ['pvp', '2 Players']], mode) + '<button class="btn btn-ghost btn-sm" id="slNew">Restart</button>') +
       '<div class="sl-wrap"><div class="sl-board"><canvas id="slCv"></canvas></div><div class="sl-side">' +
       '<div class="dice" id="slDice" role="img" aria-label="Dice">' + '<i></i>'.repeat(9) + '</div>' +
@@ -305,6 +305,15 @@
         if (LADDERS[p.pos]) { var up = LADDERS[p.pos]; addLog('🪜 Ladder! ' + p.pos + ' → ' + up); p.pos = up; await tween(p, up, 650); }
         else if (SNAKES[p.pos]) { var dn = SNAKES[p.pos]; addLog('🐍 Snake! ' + p.pos + ' → ' + dn); p.pos = dn; await tween(p, dn, 750); }
         if (!alive) return;
+        // Capture: landing on the opponent's square sends them back home
+        var opp = players[1 - turn];
+        if (p.pos !== 100 && opp.pos === p.pos) {
+          addLog('💥 ' + p.name + ' knocked ' + opp.name + ' back home from ' + opp.pos + '!');
+          msg.className = 'game-msg ' + (p.cpu ? 'lose' : 'win');
+          msg.textContent = '💥 ' + opp.name + ' sent back home!';
+          opp.pos = 0; await tween(opp, 0, 700); opp.x = -0.3; opp.y = 9.5; draw();
+          if (!alive) return;
+        }
         if (p.pos === 100) {
           over = true; busy = false; renderPlayers();
           msg.className = 'game-msg ' + (p.cpu ? 'lose' : 'win');
