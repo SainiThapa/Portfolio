@@ -1,15 +1,18 @@
-# Old multi-page URLs -> sections of the new single-page portfolio
-/projects        /#projects    301!
-/projects.html   /#projects    301!
-/services        /#skills      301!
-/services.html   /#skills      301!
-/contact         /#contact     301!
-/contact.html    /#contact     301!
-/blog            /#about       301!
-/blog.html       /#about       301!
-/help            /             301!
-/help.html       /             301!
-/loading         /             301!
-/loading.html    /             301!
-/header          /             301!
-/header.html     /             301!
+# Vault API (Netlify Functions) is routed by each function's config.path
+# Old single-page anchors and old page names -> new pages
+/services        /experience.html   301!
+/services.html   /experience.html   301!
+/blog            /                  301!
+/blog.html       /                  301!
+/help            /                  301!
+/help.html       /                  301!
+/loading         /                  301!
+/loading.html    /                  301!
+/header          /                  301!
+/header.html     /                  301!
+/games/ttt       /games/tic-tac-toe.html  301!
+/games/ladder    /games/word-ladder.html  301!
+# Keep server source and tooling files off the public site
+/netlify/*       /404.html          404!
+/package.json    /404.html          404!
+/package-lock.json /404.html        404!

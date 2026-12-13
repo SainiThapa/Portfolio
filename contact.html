@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact — Saini Thapa Magar</title>
+  <meta name="description" content="Get in touch with Saini Thapa Magar for project collaboration, job opportunities, guest lectures or web development work.">
+  <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c0b10" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Contact — Saini Thapa Magar">
+  <meta property="og:description" content="Get in touch with Saini Thapa Magar for project collaboration, job opportunities, guest lectures or web development work.">
+  <meta property="og:url" content="https://sainithapamagar.com.np/contact.html">
+  <meta property="og:image" content="https://sainithapamagar.com.np/assets/profile.jpg">
+  <link rel="canonical" href="https://sainithapamagar.com.np/contact.html">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () { try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {} })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css?v=10">
+  <script src="https://kit.fontawesome.com/071ff2c21e.js" crossorigin="anonymous" defer></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-03LGQMDQFR"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-03LGQMDQFR');
+  </script>
+</head>
+<body>
+  <header class="nav" id="nav"></header>
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="kicker">Contact</span>
+        <h1>Let’s work together</h1>
+        <p>Have a project, a role, or a guest lecture in mind? Send a message.</p>
+      </div>
+    </section>
+    <section id="contact" class="pt-0">
+      <div class="container">
+        <div class="section-head reveal">
+          <div><span class="kicker">Contact</span><h2>Let's work together</h2></div>
+          <p>Have a project, a role, or a guest lecture in mind? Send a message — I usually reply within a day or two.</p>
+        </div>
+        <div class="contact-grid">
+          <div class="card contact-info reveal">
+            <a class="contact-line" href="mailto:magarprisu4747@gmail.com"><span class="ico"><i class="fa-regular fa-envelope"></i></span><span><small>Email</small><span>magarprisu4747@gmail.com</span></span></a>
+            <a class="contact-line" href="tel:+9779867418266"><span class="ico"><i class="fa-solid fa-phone"></i></span><span><small>Phone</small><span>+977 9867418266</span></span></a>
+            <a class="contact-line" href="https://www.linkedin.com/in/saini-thapa-magar-b3aa15218/" target="_blank" rel="noopener"><span class="ico"><i class="fa-brands fa-linkedin-in"></i></span><span><small>LinkedIn</small><span>Saini Thapa Magar</span></span></a>
+            <a class="contact-line" href="https://github.com/SainiThapa" target="_blank" rel="noopener"><span class="ico"><i class="fa-brands fa-github"></i></span><span><small>GitHub</small><span>SainiThapa</span></span></a>
+            <div class="contact-line"><span class="ico"><i class="fa-solid fa-location-dot"></i></span><span><small>Based in</small><span>Bhaktapur, Nepal</span></span></div>
+          </div>
+          <form class="card contact-form reveal" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="contactForm">
+            <input type="hidden" name="form-name" value="contact">
+            <p class="hidden"><label>Don't fill this out: <input name="bot-field"></label></p>
+            <div class="field-row">
+              <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" required autocomplete="name" placeholder="Your name"></div>
+              <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+            </div>
+            <div class="field"><label for="f-topic">Topic</label>
+              <select id="f-topic" name="topic">
+                <option>Project / product collaboration</option>
+                <option>Job opportunity</option>
+                <option>Teaching / guest lecture</option>
+                <option>Web development work</option>
+                <option>Just saying hi</option>
+              </select>
+            </div>
+            <div class="field"><label for="f-msg">Message</label><textarea id="f-msg" name="message" rows="5" required placeholder="Tell me a little about it…"></textarea></div>
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+              <button class="btn btn-primary" type="submit"><i class="fa-solid fa-paper-plane"></i> Send message</button>
+              <span class="form-status" id="formStatus" role="status"></span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="footer"></footer>
+  <script src="/js/main.js?v=10"></script>
+</body>
+</html>

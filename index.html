@@ -4,30 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Saini Thapa Magar — Project Manager, Product Owner &amp; Developer</title>
-  <meta name="description" content="Portfolio of Saini Thapa Magar — Project Manager at Fynova Technologies, Product Owner at Akshavi Inc, part-time lecturer and Python/Django developer from Nepal. Projects, experience, contact and mini games.">
+  <meta name="description" content="Portfolio of Saini Thapa Magar — Project Manager at Fynova Technologies, Product Owner at Akshavi Inc, part-time lecturer and Python/Django developer from Nepal.">
   <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0c0b10" media="(prefers-color-scheme: dark)">
-  <meta property="og:title" content="Saini Thapa Magar — Portfolio">
-  <meta property="og:description" content="Project Manager · Product Owner · Lecturer · Developer from Nepal.">
-  <meta property="og:url" content="https://sainithapamagar.com.np">
+  <meta property="og:title" content="Saini Thapa Magar — Project Manager, Product Owner &amp; Developer">
+  <meta property="og:description" content="Portfolio of Saini Thapa Magar — Project Manager at Fynova Technologies, Product Owner at Akshavi Inc, part-time lecturer and Python/Django developer from Nepal.">
+  <meta property="og:url" content="https://sainithapamagar.com.np/">
   <meta property="og:image" content="https://sainithapamagar.com.np/assets/profile.jpg">
   <link rel="canonical" href="https://sainithapamagar.com.np/">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e0245e'/%3E%3Cstop offset='1' stop-color='%236d4aff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='700' font-size='26' fill='white' text-anchor='middle'%3ESTM%3C/text%3E%3C/svg%3E">
-
-  <!-- Apply saved theme before paint to avoid a flash -->
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <script>
-    (function () {
-      try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
-    })();
+    (function () { try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {} })();
   </script>
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=9">
+  <link rel="stylesheet" href="/css/style.css?v=10">
   <script src="https://kit.fontawesome.com/071ff2c21e.js" crossorigin="anonymous" defer></script>
-
-  <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-03LGQMDQFR"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -37,38 +30,8 @@
   </script>
 </head>
 <body>
-  <div class="progress" id="progress"></div>
-
-  <!-- ================= NAV ================= -->
-  <header class="nav" id="nav">
-    <div class="container">
-      <a href="#home" class="brand" aria-label="Saini Thapa Magar — home">
-        <span class="brand-mark">STM</span>
-        <span>Saini<span style="color:var(--accent)">.</span></span>
-      </a>
-      <ul class="nav-links" id="navLinks">
-        <li><a href="#about">About</a></li>
-        <li><a href="#experience">Experience</a></li>
-        <li><a href="#skills">Skills</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#education">Education</a></li>
-        <li><a href="#games">Games</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
-      <div class="nav-actions">
-        <button class="icon-btn theme-btn" id="themeBtn" aria-label="Change theme" title="Theme: follows your system">
-          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
-          <span class="label" id="themeLabel">System</span>
-        </button>
-        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
+  <header class="nav" id="nav"></header>
   <main>
-    <!-- ================= HERO ================= -->
     <section class="hero" id="home">
       <canvas id="hero-canvas" aria-hidden="true"></canvas>
       <div class="container">
@@ -78,9 +41,9 @@
           <div class="typed" aria-live="polite"><span id="typed"></span><span class="cursor"></span></div>
           <p class="lead">I turn ideas into shipped products — planning and leading delivery as a Project Manager and Product Owner, teaching the next generation of developers, and still writing Python/Django when the problem calls for it.</p>
           <div class="hero-ctas">
-            <a href="#projects" class="btn btn-primary">View my work <i class="fa-solid fa-arrow-right"></i></a>
-            <a href="#games" class="btn btn-ghost"><i class="fa-solid fa-gamepad"></i> Play a game</a>
-            <a href="images/CV.pdf" target="_blank" rel="noopener" class="btn btn-ghost"><i class="fa-regular fa-file-lines"></i> CV</a>
+            <a href="/projects.html" class="btn btn-primary">View my work <i class="fa-solid fa-arrow-right"></i></a>
+            <a href="/games.html" class="btn btn-ghost"><i class="fa-solid fa-gamepad"></i> Play a game</a>
+            <a href="/images/CV.pdf" target="_blank" rel="noopener" class="btn btn-ghost"><i class="fa-regular fa-file-lines"></i> CV</a>
           </div>
           <div class="hero-socials">
             <a href="https://github.com/SainiThapa" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
@@ -91,7 +54,7 @@
           </div>
         </div>
         <div class="hero-card" id="heroCard">
-          <img src="assets/profile.jpg" alt="Saini Thapa Magar playing chess" width="525" height="700">
+          <img src="/assets/profile.jpg" alt="Saini Thapa Magar playing chess" width="525" height="700">
           <div class="badge">
             <div><strong>Saini Thapa Magar</strong><span>PM · Product Owner · Lecturer</span></div>
             <span class="chip" style="background:rgba(255,255,255,.18);color:#fff;border-color:transparent">♟ Chess fan</span>
@@ -101,11 +64,10 @@
       <a href="#about" class="scroll-hint" aria-label="Scroll to About"><span class="mouse"></span>scroll</a>
     </section>
 
-    <!-- ================= ABOUT ================= -->
     <section id="about" class="alt">
       <div class="container">
         <div class="section-head reveal">
-          <div><span class="kicker">01 · About</span><h2>Developer turned product leader</h2></div>
+          <div><span class="kicker">About</span><h2>Developer turned product leader</h2></div>
         </div>
         <div class="about-grid">
           <div class="about-text reveal">
@@ -129,323 +91,53 @@
       </div>
     </section>
 
-    <!-- ================= EXPERIENCE ================= -->
-    <section id="experience">
+    <section id="explore">
       <div class="container">
-        <div class="section-head reveal">
-          <div><span class="kicker">02 · Experience</span><h2>Where I've worked</h2></div>
-          <div class="seg" role="tablist" id="expFilter">
-            <button aria-selected="true" data-f="all">All</button>
-            <button aria-selected="false" data-f="lead">Leadership</button>
-            <button aria-selected="false" data-f="teach">Teaching</button>
-            <button aria-selected="false" data-f="eng">Engineering</button>
-          </div>
-        </div>
-        <div class="timeline" id="timeline">
-          <article class="t-item current open reveal" data-type="lead">
-            <span class="t-dot"><i class="fa-solid fa-diagram-project"></i></span>
-            <div class="card t-card">
-              <div class="t-top"><h3>Project Manager <span class="now-tag">NOW</span></h3><span class="t-date">Dec 2024 — Present</span></div>
-              <div class="t-org">Fynova Technologies</div>
-              <div class="t-body"><div>
-                <p>Planning and steering project delivery end to end — scoping, sprint planning, timelines and stakeholder communication — so the team ships the right thing on time.</p>
-                <div class="tags"><span class="chip">Agile / Scrum</span><span class="chip">Jira</span><span class="chip">Trello</span><span class="chip">Stakeholder management</span></div>
-              </div></div>
-            </div>
-          </article>
-          <article class="t-item current reveal" data-type="lead">
-            <span class="t-dot"><i class="fa-solid fa-cubes"></i></span>
-            <div class="card t-card">
-              <div class="t-top"><h3>Product Owner <span class="now-tag">NOW</span></h3><span class="t-date">Dec 2024 — Present</span></div>
-              <div class="t-org">Akshavi Inc</div>
-              <div class="t-body"><div>
-                <p>Owning the product backlog, translating business goals into user stories and acceptance criteria, and prioritising features with the development team.</p>
-                <div class="tags"><span class="chip">Backlog &amp; roadmap</span><span class="chip">User stories</span><span class="chip">Prioritisation</span></div>
-              </div></div>
-            </div>
-          </article>
-          <article class="t-item current reveal" data-type="teach">
-            <span class="t-dot"><i class="fa-solid fa-chalkboard-user"></i></span>
-            <div class="card t-card">
-              <div class="t-top"><h3>Part-time Lecturer <span class="now-tag">NOW</span></h3><span class="t-date">Present</span></div>
-              <div class="t-org">Swastik College, Bhaktapur</div>
-              <div class="t-body"><div>
-                <p>Teaching BSc CSIT and BCA students — bringing real industry experience from development and product work into the classroom.</p>
-                <div class="tags"><span class="chip">BSc CSIT</span><span class="chip">BCA</span><span class="chip">Mentoring</span></div>
-              </div></div>
-            </div>
-          </article>
-          <article class="t-item reveal" data-type="eng">
-            <span class="t-dot"><i class="fa-solid fa-server"></i></span>
-            <div class="card t-card">
-              <div class="t-top"><h3>Backend Developer Intern</h3><span class="t-date">Apr 2024 — Aug 2024</span></div>
-              <div class="t-org">Digital Sangalo, Thimi</div>
-              <div class="t-body"><div>
-                <p>Contributed to the design, development and maintenance of an in-house news gathering and processing platform in Python/Django.</p>
-                <div class="tags"><span class="chip">Python</span><span class="chip">Django</span><span class="chip">Web scraping</span><span class="chip">PostgreSQL</span></div>
-              </div></div>
-            </div>
-          </article>
-          <article class="t-item reveal" data-type="eng">
-            <span class="t-dot"><i class="fa-brands fa-python"></i></span>
-            <div class="card t-card">
-              <div class="t-top"><h3>Python Developer Intern</h3><span class="t-date">Nov 2023 — Jan 2024</span></div>
-              <div class="t-org">Aayam Code Tech, Kupondole</div>
-              <div class="t-body"><div>
-                <p>Hands-on experience with Python programming and Odoo's ERP system architecture — building and customising modules.</p>
-                <div class="tags"><span class="chip">Python</span><span class="chip">Odoo ERP</span></div>
-              </div></div>
-            </div>
-          </article>
+        <div class="section-head reveal"><div><span class="kicker">Explore</span><h2>Find your way around</h2></div></div>
+        <div class="explore-grid">
+          <a class="card explore reveal" href="/experience.html"><span class="ico"><i class="fa-solid fa-briefcase"></i></span><strong>Experience</strong><span>Roles, skills and education — from backend intern to PM &amp; Product Owner.</span><em>View experience →</em></a>
+          <a class="card explore reveal" href="/projects.html"><span class="ico"><i class="fa-solid fa-code"></i></span><strong>Projects</strong><span>Django, .NET and web projects with source code and demos.</span><em>See projects →</em></a>
+          <a class="card explore reveal" href="/games.html"><span class="ico"><i class="fa-solid fa-gamepad"></i></span><strong>Games</strong><span>Five hand-built games — play solo or invite friends online.</span><em>Play now →</em></a>
+          <a class="card explore reveal" href="/contact.html"><span class="ico"><i class="fa-regular fa-envelope"></i></span><strong>Contact</strong><span>Projects, roles, guest lectures — let's talk.</span><em>Get in touch →</em></a>
         </div>
       </div>
     </section>
 
-    <!-- ================= SKILLS ================= -->
-    <section id="skills" class="alt">
+    <section id="arcade" class="alt">
       <div class="container">
-        <div class="section-head reveal">
-          <div><span class="kicker">03 · Skills</span><h2>What I bring to a team</h2></div>
-          <p>Management, engineering and marketing — the mix that helps a product go from backlog to launch to growth.</p>
-        </div>
-        <div class="skills-grid">
-          <div class="card skill-group reveal">
-            <h3><span class="ico"><i class="fa-solid fa-people-group"></i></span>Product &amp; Management</h3>
-            <div class="bar" data-v="90"><div class="bar-top"><span>Project management</span><span>90%</span></div><div class="bar-track"><div class="bar-fill"></div></div></div>
-            <div class="bar" data-v="85"><div class="bar-top"><span>Product ownership</span><span>85%</span></div><div class="bar-track"><div class="bar-fill"></div></div></div>
-            <div class="bar" data-v="88"><div class="bar-top"><span>Jira &amp; Trello</span><span>88%</span></div><div class="bar-track"><div class="bar-fill"></div></div></div>
-            <div class="bar" data-v="85"><div class="bar-top"><span>Teaching &amp; mentoring</span><span>85%</span></div><div class="bar-track"><div class="bar-fill"></div></div></div>
-          </div>
-          <div class="card skill-group reveal">
-            <h3><span class="ico"><i class="fa-solid fa-code"></i></span>Development</h3>
-            <div class="bar" data-v="85"><div class="bar-top"><span>Python / Django</span><span>85%</span></div><div class="bar-track"><div class="bar-fill"></div></div></div>
-            <div class="bar" data-v="80"><div class="bar-top"><span>HTML / CSS / JavaScript</span><span>80%</span></div><div class="bar-track"><div class="bar-fill"></div></div></div>
-            <div class="bar" data-v="72"><div class="bar-top"><span>C# / ASP.NET Core</span><span>72%</span></div><div class="bar-track"><div class="bar-fill"></div></div></div>
-            <div class="bar" data-v="78"><div class="bar-top"><span>REST APIs &amp; SQL</span><span>78%</span></div><div class="bar-track"><div class="bar-fill"></div></div></div>
-          </div>
-          <div class="card skill-group reveal">
-            <h3><span class="ico"><i class="fa-solid fa-bullhorn"></i></span>Growth &amp; Design</h3>
-            <div class="bar" data-v="85"><div class="bar-top"><span>AI tools</span><span>85%</span></div><div class="bar-track"><div class="bar-fill"></div></div></div>
-            <div class="bar" data-v="82"><div class="bar-top"><span>Social media content</span><span>82%</span></div><div class="bar-track"><div class="bar-fill"></div></div></div>
-            <div class="bar" data-v="78"><div class="bar-top"><span>Google Ads &amp; AdSense</span><span>78%</span></div><div class="bar-track"><div class="bar-fill"></div></div></div>
-            <div class="bar" data-v="85"><div class="bar-top"><span>Canva design</span><span>85%</span></div><div class="bar-track"><div class="bar-fill"></div></div></div>
-          </div>
-        </div>
-        <div class="tool-cloud reveal">
-          <span class="chip">Jira</span><span class="chip">Trello</span><span class="chip">Agile / Scrum</span><span class="chip">Python</span><span class="chip">Django</span><span class="chip">Django REST</span><span class="chip">Odoo</span><span class="chip">C#</span><span class="chip">ASP.NET Core</span><span class="chip">Xamarin</span><span class="chip">Node.js</span><span class="chip">NestJS</span><span class="chip">JavaScript</span><span class="chip">PostgreSQL</span><span class="chip">SQL Server</span><span class="chip">SQLite</span><span class="chip">Git</span><span class="chip">ChatGPT &amp; AI tools</span><span class="chip">Canva</span><span class="chip">Google Ads</span><span class="chip">AdSense</span><span class="chip">Social media management</span>
+        <div class="section-head reveal"><div><span class="kicker">Arcade</span><h2>Take a break — play a game</h2></div><p>Every game supports online rooms: create one, share the link, and play from different devices.</p></div>
+        <div class="games-grid">
+          <a class="card game-card reveal" href="/games/sudoku.html">
+            <span class="g-ico">🔢</span>
+            <span class="gc-body"><strong>Sudoku</strong><span>4 difficulty levels — or race friends on the same puzzle.</span></span>
+            <span class="gc-tags"><span class="chip">Solo</span><span class="chip accent">🌐 Online</span></span>
+          </a>
+          <a class="card game-card reveal" href="/games/snakes.html">
+            <span class="g-ico">🎲</span>
+            <span class="gc-body"><strong>Snakes &amp; Ladders</strong><span>2–4 players, toxic snakes, online rooms.</span></span>
+            <span class="gc-tags"><span class="chip">Solo</span><span class="chip accent">🌐 Online</span></span>
+          </a>
+          <a class="card game-card reveal" href="/games/word-ladder.html">
+            <span class="g-ico">🔤</span>
+            <span class="gc-body"><strong>Word Ladder</strong><span>Change one letter at a time — race friends to the goal word.</span></span>
+            <span class="gc-tags"><span class="chip">Solo</span><span class="chip accent">🌐 Online</span></span>
+          </a>
+          <a class="card game-card reveal" href="/games/memory.html">
+            <span class="g-ico">🧠</span>
+            <span class="gc-body"><strong>Memory Match</strong><span>Find the pairs — take turns with friends online.</span></span>
+            <span class="gc-tags"><span class="chip">Solo</span><span class="chip accent">🌐 Online</span></span>
+          </a>
+          <a class="card game-card reveal" href="/games/tic-tac-toe.html">
+            <span class="g-ico">❌</span>
+            <span class="gc-body"><strong>Tic-Tac-Toe</strong><span>Beat the minimax AI — or a friend on another device.</span></span>
+            <span class="gc-tags"><span class="chip">Solo</span><span class="chip accent">🌐 Online</span></span>
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- ================= PROJECTS ================= -->
-    <section id="projects">
-      <div class="container">
-        <div class="section-head reveal">
-          <div><span class="kicker">04 · Projects</span><h2>Things I've built</h2></div>
-          <div class="seg" id="projFilter">
-            <button class="on" data-f="all">All</button>
-            <button data-f="django">Django</button>
-            <button data-f="dotnet">.NET</button>
-            <button data-f="web">Web</button>
-          </div>
-        </div>
-        <div class="projects-grid" id="projectsGrid">
-          <article class="card project reveal" data-tags="django">
-            <div class="project-art" style="background:linear-gradient(135deg,#0c4b33,#1f9d6b)"><span class="glyph">⚖️</span><span class="yr">2024</span></div>
-            <div class="project-body">
-              <h3>Lawyer Recommendation System</h3>
-              <p>Final-year project that recommends and connects users with lawyers based on their case files, with profiles and ratings management.</p>
-              <div class="tags"><span class="chip">Django</span><span class="chip">Recommendation</span></div>
-              <a class="project-link" href="https://github.com/SainiThapa/FYP_2" target="_blank" rel="noopener">View on GitHub <span>→</span></a>
-            </div>
-          </article>
-          <article class="card project reveal" data-tags="django">
-            <div class="project-art" style="background:linear-gradient(135deg,#7a1037,#e0245e)"><span class="glyph">📰</span><span class="yr">2024</span></div>
-            <div class="project-body">
-              <h3>NepaliScrap / NewsKhabar</h3>
-              <p>News aggregation system that scrapes Nepali news portals in real time and serves the most relevant stories, de-duplicated by URL and headline.</p>
-              <div class="tags"><span class="chip">Django</span><span class="chip">Scraping</span></div>
-              <a class="project-link" href="https://github.com/SainiThapa/newskhabar" target="_blank" rel="noopener">View on GitHub <span>→</span></a>
-            </div>
-          </article>
-          <article class="card project reveal" data-tags="dotnet">
-            <div class="project-art" style="background:linear-gradient(135deg,#3b1d8f,#6d4aff)"><span class="glyph">🛒</span><span class="yr">2024</span></div>
-            <div class="project-body">
-              <h3>OnStore — E-commerce</h3>
-              <p>ASP.NET MVC e-commerce platform with Customer and Merchant roles, orders, payments, cart and profile management on SQLite.</p>
-              <div class="tags"><span class="chip">ASP.NET MVC</span><span class="chip">SQLite</span></div>
-              <a class="project-link" href="https://github.com/SainiThapa/E-com-MVC" target="_blank" rel="noopener">View on GitHub <span>→</span></a>
-            </div>
-          </article>
-          <article class="card project reveal" data-tags="dotnet">
-            <div class="project-art" style="background:linear-gradient(135deg,#0b3a6e,#2f80ed)"><span class="glyph">✅</span><span class="yr">2024</span></div>
-            <div class="project-body">
-              <h3>Task Management System</h3>
-              <p>Web + mobile task manager — Xamarin (MVVM) app synced in real time with an ASP.NET Core MVC API and SQLite.</p>
-              <div class="tags"><span class="chip">Xamarin</span><span class="chip">ASP.NET Core</span></div>
-              <a class="project-link" href="https://github.com/SainiThapa/TO-DO-LIST-MVC" target="_blank" rel="noopener">View on GitHub <span>→</span></a>
-            </div>
-          </article>
-          <article class="card project reveal" data-tags="web">
-            <div class="project-art" style="background:linear-gradient(135deg,#8a4b08,#f0a020)"><span class="glyph">📚</span><span class="yr">2023</span></div>
-            <div class="project-body">
-              <h3>E-Book Store</h3>
-              <p>An e-library built with HTML5, CSS and JavaScript where readers can browse and read a range of books online.</p>
-              <div class="tags"><span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JS</span></div>
-              <a class="project-link" href="https://ebookprizma.netlify.app" target="_blank" rel="noopener">Live demo <span>→</span></a>
-            </div>
-          </article>
-          <article class="card project reveal" data-tags="django">
-            <div class="project-art" style="background:linear-gradient(135deg,#21443f,#4a9c8c)"><span class="glyph">🗓️</span><span class="yr">2023</span></div>
-            <div class="project-body">
-              <h3>Leave Management System</h3>
-              <p>E-governance group project to request and auto-assign employee leave, managed by administrators via the Django admin.</p>
-              <div class="tags"><span class="chip">Django</span><span class="chip">Team project</span></div>
-              <a class="project-link" href="https://github.com/SainiThapa" target="_blank" rel="noopener">GitHub profile <span>→</span></a>
-            </div>
-          </article>
-          <article class="card project reveal" data-tags="django">
-            <div class="project-art" style="background:linear-gradient(135deg,#5a1a6b,#b04ad0)"><span class="glyph">👕</span><span class="yr">2023</span></div>
-            <div class="project-body">
-              <h3>K-Merch Nepal</h3>
-              <p>An early Django e-commerce store with product catalogue and basic cart functionality.</p>
-              <div class="tags"><span class="chip">Django</span><span class="chip">E-commerce</span></div>
-              <a class="project-link" href="https://github.com/SainiThapa" target="_blank" rel="noopener">GitHub profile <span>→</span></a>
-            </div>
-          </article>
-          <article class="card project reveal" data-tags="django">
-            <div class="project-art" style="background:linear-gradient(135deg,#333,#777)"><span class="glyph">✍️</span><span class="yr">2023</span></div>
-            <div class="project-body">
-              <h3>Basic Blog System</h3>
-              <p>My first Django MVT project — posts, authoring and templates; where the Python journey started.</p>
-              <div class="tags"><span class="chip">Django</span><span class="chip">MVT</span></div>
-              <a class="project-link" href="https://github.com/SainiThapa" target="_blank" rel="noopener">GitHub profile <span>→</span></a>
-            </div>
-          </article>
-          <article class="card project reveal" data-tags="web">
-            <div class="project-art" style="background:linear-gradient(135deg,var(--accent),var(--accent-2))"><span class="glyph">🎮</span><span class="yr">2026</span></div>
-            <div class="project-body">
-              <h3>This Portfolio</h3>
-              <p>Theme-aware single-page site with five hand-built browser games — Sudoku, Snakes &amp; Ladders, Word Ladder, Memory Match and Tic-Tac-Toe.</p>
-              <div class="tags"><span class="chip">Vanilla JS</span><span class="chip">Canvas</span><span class="chip">Netlify</span></div>
-              <a class="project-link" href="#games">Play the games <span>→</span></a>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= EDUCATION ================= -->
-    <section id="education" class="alt">
-      <div class="container">
-        <div class="section-head reveal">
-          <div><span class="kicker">05 · Education</span><h2>Learning path</h2></div>
-        </div>
-        <div class="edu-grid">
-          <div class="card edu reveal">
-            <i class="fa-solid fa-circle-check done" title="Completed"></i>
-            <span class="t-date">Nov 2019 — Aug 2024</span>
-            <h3>BSc Computer Science &amp; Information Technology</h3>
-            <p>Bhaktapur Multiple Campus (Tribhuvan University), Dudhpati, Bhaktapur — <strong>Completed</strong></p>
-          </div>
-          <div class="card edu reveal">
-            <i class="fa-solid fa-circle-check done" title="Completed"></i>
-            <span class="t-date">Jun 2017 — May 2019</span>
-            <h3>Intermediate Level (+2)</h3>
-            <p>New Horizon College, Tilottama-01, Rupandehi</p>
-          </div>
-          <div class="card edu reveal">
-            <i class="fa-solid fa-circle-check done" title="Completed"></i>
-            <span class="t-date">2005 — 2017</span>
-            <h3>Primary to Secondary Level</h3>
-            <p>Horizon GBS English Boarding School, Tilottama-01, Rupandehi</p>
-          </div>
-        </div>
-        <div class="card award reveal">
-          <span class="ico"><i class="fa-solid fa-trophy"></i></span>
-          <div><strong>Golden Jubilee Scholarship Scheme (GJSS)</strong><br><span style="color:var(--text-soft)">Awarded by the Embassy of India, Kathmandu — Batch 2018–19</span></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= GAMES ================= -->
-    <section id="games">
-      <div class="container">
-        <div class="section-head reveal">
-          <div><span class="kicker">06 · Arcade</span><h2>Take a break — play a game</h2></div>
-          <p>Five mini games built from scratch in vanilla JavaScript. Best scores are saved in your browser.</p>
-        </div>
-        <div class="games-shell reveal">
-          <nav class="card game-picker" role="tablist" aria-label="Choose a game" id="gamePicker">
-            <button role="tab" aria-selected="true" data-game="sudoku"><span class="g-ico">🔢</span><span><span class="g-name">Sudoku</span><span class="g-sub">4 difficulty levels</span></span></button>
-            <button role="tab" aria-selected="false" data-game="snakes"><span class="g-ico">🎲</span><span><span class="g-name">Snakes &amp; Ladders</span><span class="g-sub">vs computer or friend</span></span></button>
-            <button role="tab" aria-selected="false" data-game="ladder"><span class="g-ico">🔤</span><span><span class="g-name">Word Ladder</span><span class="g-sub">3, 4 &amp; 5 letters</span></span></button>
-            <button role="tab" aria-selected="false" data-game="memory"><span class="g-ico">🧠</span><span><span class="g-name">Memory Match</span><span class="g-sub">beat the clock</span></span></button>
-            <button role="tab" aria-selected="false" data-game="ttt"><span class="g-ico">❌</span><span><span class="g-name">Tic-Tac-Toe</span><span class="g-sub">vs minimax AI</span></span></button>
-          </nav>
-          <div class="card game-stage" id="gameStage" role="tabpanel"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= CONTACT ================= -->
-    <section id="contact" class="alt">
-      <div class="container">
-        <div class="section-head reveal">
-          <div><span class="kicker">07 · Contact</span><h2>Let's work together</h2></div>
-          <p>Have a project, a role, or a guest lecture in mind? Send a message — I usually reply within a day or two.</p>
-        </div>
-        <div class="contact-grid">
-          <div class="card contact-info reveal">
-            <a class="contact-line" href="mailto:magarprisu4747@gmail.com"><span class="ico"><i class="fa-regular fa-envelope"></i></span><span><small>Email</small><span>magarprisu4747@gmail.com</span></span></a>
-            <a class="contact-line" href="tel:+9779867418266"><span class="ico"><i class="fa-solid fa-phone"></i></span><span><small>Phone</small><span>+977 9867418266</span></span></a>
-            <a class="contact-line" href="https://www.linkedin.com/in/saini-thapa-magar-b3aa15218/" target="_blank" rel="noopener"><span class="ico"><i class="fa-brands fa-linkedin-in"></i></span><span><small>LinkedIn</small><span>Saini Thapa Magar</span></span></a>
-            <a class="contact-line" href="https://github.com/SainiThapa" target="_blank" rel="noopener"><span class="ico"><i class="fa-brands fa-github"></i></span><span><small>GitHub</small><span>SainiThapa</span></span></a>
-            <div class="contact-line"><span class="ico"><i class="fa-solid fa-location-dot"></i></span><span><small>Based in</small><span>Bhaktapur, Nepal</span></span></div>
-          </div>
-          <form class="card contact-form reveal" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="contactForm">
-            <input type="hidden" name="form-name" value="contact">
-            <p class="hidden"><label>Don't fill this out: <input name="bot-field"></label></p>
-            <div class="field-row">
-              <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" required autocomplete="name" placeholder="Your name"></div>
-              <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com"></div>
-            </div>
-            <div class="field"><label for="f-topic">Topic</label>
-              <select id="f-topic" name="topic">
-                <option>Project / product collaboration</option>
-                <option>Job opportunity</option>
-                <option>Teaching / guest lecture</option>
-                <option>Web development work</option>
-                <option>Just saying hi</option>
-              </select>
-            </div>
-            <div class="field"><label for="f-msg">Message</label><textarea id="f-msg" name="message" rows="5" required placeholder="Tell me a little about it…"></textarea></div>
-            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-              <button class="btn btn-primary" type="submit"><i class="fa-solid fa-paper-plane"></i> Send message</button>
-              <span class="form-status" id="formStatus" role="status"></span>
-            </div>
-          </form>
-        </div>
-      </div>
-    </section>
   </main>
-
-  <footer>
-    <div class="container">
-      <span>© <span id="year"></span> Saini Thapa Magar · Bhaktapur, Nepal</span>
-      <div class="share">
-        <a href="https://www.facebook.com/sharer/sharer.php?u=https://sainithapamagar.com.np" target="_blank" rel="noopener" aria-label="Share on Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-        <a href="https://twitter.com/intent/tweet?url=https://sainithapamagar.com.np" target="_blank" rel="noopener" aria-label="Share on X"><i class="fa-brands fa-x-twitter"></i></a>
-        <a href="https://www.linkedin.com/shareArticle?mini=true&url=https://sainithapamagar.com.np" target="_blank" rel="noopener" aria-label="Share on LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
-        <a href="https://api.whatsapp.com/send?text=https://sainithapamagar.com.np" target="_blank" rel="noopener" aria-label="Share on WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
-        <button class="icon-btn" style="width:36px;height:36px;border-radius:10px" id="copyLink" aria-label="Copy link"><i class="fa-solid fa-link"></i></button>
-      </div>
-    </div>
-  </footer>
-
-  <div class="toast" id="toast" role="status"></div>
-
-  <script src="js/main.js?v=9"></script>
-  <script src="js/games.js?v=9"></script>
+  <footer id="footer"></footer>
+  <script src="/js/main.js?v=10"></script>
 </body>
 </html>

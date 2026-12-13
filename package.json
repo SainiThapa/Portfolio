@@ -1,0 +1,9 @@
+{
+  "name": "sainithapamagar-portfolio",
+  "private": true,
+  "type": "module",
+  "description": "Static portfolio + Netlify Function for the private media vault",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.13"
+  }
+}

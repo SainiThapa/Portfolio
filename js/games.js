@@ -1,10 +1,9 @@
 /* Arcade: Sudoku, Snakes & Ladders, Word Ladder, Memory Match, Tic-Tac-Toe
-   Vanilla JS, no dependencies. Each game mounts into #gameStage and returns a cleanup fn. */
+   Vanilla JS, no dependencies. Each game page has a #gameStage[data-game]; online rooms use js/net.js. */
 (function () {
   'use strict';
   var stage = document.getElementById('gameStage');
-  var picker = document.getElementById('gamePicker');
-  if (!stage || !picker) return;
+  if (!stage) return;
 
   var store = window.siteStore || function () { return null; };
   var toast = window.siteToast || function () {};
@@ -36,6 +35,93 @@
         cb(b.dataset.v);
       });
     });
+  }
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  /* ---------- Online play shell shared by Sudoku, Word Ladder, Memory, Tic-Tac-Toe ----------
+     Markup: modeSeg() in the header, then onlineFrame(bodyHtml). */
+  function modeSeg() { return seg('gMode', [['solo', 'Solo'], ['online', '🌐 Online']], 'solo'); }
+  function onlineFrame(body) {
+    return '<div class="sl-lobby hidden" data-lobby></div><div data-body>' + body +
+      '<div class="net-panel hidden"><div class="net-top"><h4>Players</h4><div class="game-row net-actions"></div></div><div class="net-board"></div><div class="net-chat"></div></div></div>';
+  }
+  function setupOnline(el, cfg) {
+    if (!window.GameNet) { var ms = el.querySelector('#gMode'); if (ms) ms.classList.add('hidden'); return null; }
+    var panel = el.querySelector('.net-panel'), actions = panel.querySelector('.net-actions'), modeEl = el.querySelector('#gMode');
+    var net = window.GameNet.create({
+      key: cfg.key, title: cfg.title, min: cfg.min || 2, max: cfg.max || 4, blurb: cfg.blurb, emojis: cfg.emojis,
+      lobby: el.querySelector('[data-lobby]'), body: el.querySelector('[data-body]'), chatSlot: panel.querySelector('.net-chat'),
+      floatHost: function () { return el.querySelector(cfg.floatSel || '[data-body]'); },
+      startData: cfg.startData,
+      onMode: function (m) {
+        el.classList.toggle('is-online', m === 'online');
+        Array.prototype.forEach.call(modeEl.querySelectorAll('button'), function (b) { b.classList.toggle('on', b.dataset.v === m); });
+        var p = el.querySelector('.game-head p'); if (p && cfg.rules) p.textContent = m === 'online' ? cfg.rules[1] : cfg.rules[0];
+        panel.classList.toggle('hidden', !(net && net.inGame()));
+        if (net && net.inGame()) renderActions();
+      },
+      onStart: function (list, x) { renderActions(); cfg.onStart(list, x); },
+      onData: function (from, d) { cfg.onData(from, d); },
+      onState: function (d) { cfg.onState(d); },
+      onGone: function (id) { if (cfg.onGone) cfg.onGone(id); },
+      onEnd: function () { if (cfg.onEnd) cfg.onEnd(); }
+    });
+    function renderActions() {
+      actions.innerHTML = (net.isHost() ? '<button class="btn btn-primary btn-sm" data-a="again">🔁 ' + (cfg.againLabel || 'New round') + '</button><button class="btn btn-ghost btn-sm" data-a="lobby">Lobby</button>' : '') +
+        '<button class="btn btn-ghost btn-sm" data-a="leave">Leave</button>';
+    }
+    actions.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.a === 'again') net.start();
+      else if (b.dataset.a === 'lobby') net.toLobby();
+      else if (b.dataset.a === 'leave' && window.confirm('Leave this online game?')) { net.leave(); }
+    });
+    Array.prototype.forEach.call(modeEl.querySelectorAll('button'), function (b) {
+      b.addEventListener('click', function () {
+        if (b.dataset.v === 'online') return net.setMode('online');
+        if (net.phase() !== 'idle') { if (!window.confirm('Leave the online room?')) return net.setMode('online'); net.leave(); }
+        net.setMode('solo'); if (cfg.onSolo) cfg.onSolo();
+      });
+    });
+    net.board = panel.querySelector('.net-board');
+    return net;
+  }
+  /* Race standings (Sudoku, Word Ladder): everyone plays the same puzzle; the host ranks finishers. */
+  function makeRace(net, unit) {
+    var R = { players: [], stand: {}, order: [], told: '' };
+    R.begin = function (list) {
+      R.players = list; R.stand = {}; R.order = []; R.told = '';
+      list.forEach(function (p) { R.stand[p.id] = { pct: 0, info: '', done: false, left: false }; });
+      R.render();
+    };
+    R.report = function (pct, info, done) { net.send({ prog: { pct: pct, info: info, done: !!done } }); };
+    R.onData = function (from, d) {
+      if (!d || !d.prog) return;
+      var s = R.stand[from]; if (!s || s.done) return;
+      s.pct = Math.max(0, Math.min(100, +d.prog.pct || 0)); s.info = String(d.prog.info || '').slice(0, 40);
+      if (d.prog.done && s.pct >= 100) { s.done = true; R.order.push(from); }
+      R.push();
+    };
+    R.push = function () { net.broadcast({ stand: R.stand, order: R.order }); R.render(); };
+    R.onState = function (d) { if (d && d.stand) { R.stand = d.stand; R.order = d.order || []; R.render(); } };
+    R.gone = function (id) { if (R.stand[id]) { R.stand[id].left = true; if (net.isHost()) R.push(); } };
+    R.render = function () {
+      var medals = ['🥇', '🥈', '🥉', '4️⃣'];
+      net.board.innerHTML = R.players.map(function (p) {
+        var s = R.stand[p.id] || { pct: 0 }, rank = R.order.indexOf(p.id);
+        return '<div class="race-row' + (s.left ? ' gone' : '') + '"><span class="token" style="background:' + p.colorHex + '"></span>' +
+          '<span class="nm">' + esc(p.name) + (p.id === net.me() ? ' <small>(you)</small>' : '') + '</span>' +
+          '<span class="race-bar"><i style="width:' + s.pct + '%;background:' + p.colorHex + '"></i></span>' +
+          '<span class="race-info">' + (s.left ? 'left' : rank >= 0 ? medals[rank] + ' ' + esc(s.info) : Math.round(s.pct) + '%' + (s.info ? ' · ' + esc(s.info) : '')) + '</span></div>';
+      }).join('');
+      var first = R.order[0];
+      if (first && R.told !== first) {
+        R.told = first;
+        var w = R.players.filter(function (p) { return p.id === first; })[0];
+        if (w) { net.sys('🏆 ' + w.name + ' finished first!'); if (first !== net.me()) toast('🏆 ' + w.name + ' finished first!'); }
+      }
+    };
+    return R;
   }
 
   /* =====================================================================
@@ -87,12 +173,14 @@
     var LEVELS = { easy: ['Easy', 40], medium: ['Medium', 32], hard: ['Hard', 27], expert: ['Expert', 23] };
     var level = store('sudoku-level') || 'easy'; if (!LEVELS[level]) level = 'easy';
     var S, sel = -1, notesMode = false, timer = null, secs = 0, mistakes = 0, done = false, hints = 0;
-    el.innerHTML = head('Sudoku', 'Fill each row, column and 3×3 box with 1–9. Keyboard: arrows, 1–9, ⌫, N for notes.',
-      seg('sdLvl', Object.keys(LEVELS).map(function (k) { return [k, LEVELS[k][0]]; }), level) +
-      '<button class="btn btn-ghost btn-sm" id="sdNew">New</button>') +
-      '<div class="hud"><span class="pill">Time <b id="sdTime">0:00</b></span><span class="pill">Mistakes <b id="sdMis">0</b></span><span class="pill">Best <b id="sdBest">—</b></span>' +
-      '<button class="btn btn-ghost btn-sm" id="sdNotes">✏️ Notes</button><button class="btn btn-ghost btn-sm" id="sdHint">💡 Hint</button><button class="btn btn-ghost btn-sm" id="sdErase">⌫ Erase</button></div>' +
-      '<div class="game-center"><div class="sudoku" id="sdGrid" tabindex="0" aria-label="Sudoku grid"></div><div class="numpad" id="sdPad"></div><div class="game-msg" id="sdMsg"></div></div>';
+    var RULES = ['Fill each row, column and 3×3 box with 1–9. Keyboard: arrows, 1–9, ⌫, N for notes.', 'Race your friends on the same puzzle — first to fill the grid correctly wins. No hints online!'];
+    var online = false, race = null;
+    el.innerHTML = head('Sudoku', RULES[0], modeSeg() +
+      '<span class="game-row solo-only">' + seg('sdLvl', Object.keys(LEVELS).map(function (k) { return [k, LEVELS[k][0]]; }), level) +
+      '<button class="btn btn-ghost btn-sm" id="sdNew">New</button></span>') +
+      onlineFrame('<div class="hud"><span class="pill">Time <b id="sdTime">0:00</b></span><span class="pill">Mistakes <b id="sdMis">0</b></span><span class="pill solo-only">Best <b id="sdBest">—</b></span>' +
+      '<button class="btn btn-ghost btn-sm" id="sdNotes">✏️ Notes</button><button class="btn btn-ghost btn-sm solo-only" id="sdHint">💡 Hint</button><button class="btn btn-ghost btn-sm" id="sdErase">⌫ Erase</button></div>' +
+      '<div class="game-center"><div class="sudoku" id="sdGrid" tabindex="0" aria-label="Sudoku grid"></div><div class="numpad" id="sdPad"></div><div class="game-msg" id="sdMsg"></div></div>');
     var grid = el.querySelector('#sdGrid'), pad = el.querySelector('#sdPad'), msg = el.querySelector('#sdMsg');
     var cells = [];
     for (var i = 0; i < 81; i++) {
@@ -103,18 +191,26 @@
     }
     for (var d = 1; d <= 9; d++) pad.appendChild(h('button', { 'data-d': d }, d + '<span class="left"></span>'));
 
-    function newGame() {
-      msg.textContent = 'Generating…'; msg.className = 'game-msg';
-      setTimeout(function () {
-        var g = makeSudoku(LEVELS[level][1]);
-        S = { sol: g.sol, given: g.puz.map(Boolean), val: g.puz.slice(), notes: Array.from({ length: 81 }, function () { return 0; }) };
-        sel = S.val.indexOf(0); secs = 0; mistakes = 0; done = false; hints = 0; msg.textContent = '';
-        clearInterval(timer); timer = setInterval(function () { if (!done && !document.hidden) { secs++; el.querySelector('#sdTime').textContent = fmt(secs); } }, 1000);
-        el.querySelector('#sdTime').textContent = '0:00';
-        var b = best('sudoku-' + level); el.querySelector('#sdBest').textContent = b == null ? '—' : fmt(b);
-        render();
-      }, 20);
+    function load(g) {
+      S = { sol: g.sol, given: g.puz.map(Boolean), val: g.puz.slice(), notes: Array.from({ length: 81 }, function () { return 0; }) };
+      sel = S.val.indexOf(0); secs = 0; mistakes = 0; done = false; hints = 0; msg.textContent = ''; msg.className = 'game-msg';
+      cells.forEach(function (c) { c.classList.remove('flash'); });
+      clearInterval(timer); timer = setInterval(function () { if (!done && !document.hidden) { secs++; el.querySelector('#sdTime').textContent = fmt(secs); } }, 1000);
+      el.querySelector('#sdTime').textContent = '0:00';
+      var b = best('sudoku-' + level); el.querySelector('#sdBest').textContent = b == null ? '—' : fmt(b);
+      render();
     }
+    function newGame() {
+      online = false;
+      msg.textContent = 'Generating…'; msg.className = 'game-msg';
+      setTimeout(function () { load(makeSudoku(LEVELS[level][1])); }, 20);
+    }
+    function progress() {
+      var empty = 0, ok = 0;
+      for (var i = 0; i < 81; i++) if (!S.given[i]) { empty++; if (S.val[i] === S.sol[i]) ok++; }
+      return empty ? ok / empty * 100 : 100;
+    }
+    function report() { if (online && race) race.report(progress(), done ? fmt(secs) + (mistakes ? ' · ' + mistakes + '✗' : '') : mistakes + ' mistake' + (mistakes === 1 ? '' : 's'), done); }
     function render() {
       if (!S) return;
       var sv = sel >= 0 ? S.val[sel] : 0, counts = {};
@@ -144,12 +240,13 @@
       S.val[sel] = d; S.notes[sel] = 0;
       if (d && d !== S.sol[sel]) { mistakes++; grid.classList.remove('shake'); void grid.offsetWidth; grid.classList.add('shake'); }
       if (d && d === S.sol[sel]) PEERS[sel].forEach(function (p) { S.notes[p] &= ~(1 << d); });
-      render(); checkWin();
+      render(); checkWin(); report();
     }
     function checkWin() {
       for (var i = 0; i < 81; i++) if (S.val[i] !== S.sol[i]) return;
       done = true; clearInterval(timer);
       cells.forEach(function (c, i) { setTimeout(function () { c.classList.add('flash'); }, (Math.floor(i / 9) + i % 9) * 30); });
+      if (online) { msg.className = 'game-msg win'; msg.textContent = '🎉 Solved in ' + fmt(secs) + ' with ' + mistakes + ' mistake' + (mistakes === 1 ? '' : 's') + '!'; return; }
       var rec = hints === 0 && best('sudoku-' + level, secs, true);
       msg.className = 'game-msg win';
       msg.textContent = '🎉 Solved in ' + fmt(secs) + ' with ' + mistakes + ' mistake' + (mistakes === 1 ? '' : 's') + (hints ? ' and ' + hints + ' hint' + (hints > 1 ? 's' : '') : '') + (rec ? ' — new best!' : '');
@@ -174,15 +271,26 @@
     el.querySelector('#sdNotes').addEventListener('click', toggleNotes);
     el.querySelector('#sdErase').addEventListener('click', function () { input(0); });
     el.querySelector('#sdHint').addEventListener('click', function () {
-      if (done || !S) return;
+      if (done || !S || online) return;
       var target = sel >= 0 && !S.given[sel] && S.val[sel] !== S.sol[sel] ? sel : -1;
       if (target < 0) { var opts = []; for (var i = 0; i < 81; i++) if (S.val[i] !== S.sol[i]) opts.push(i); if (!opts.length) return; target = opts[Math.floor(Math.random() * opts.length)]; }
       hints++; sel = target; S.val[target] = S.sol[target]; S.notes[target] = 0; render(); checkWin();
     });
     el.querySelector('#sdNew').addEventListener('click', newGame);
     bindSeg(el.querySelector('#sdLvl'), function (v) { level = v; store('sudoku-level', v); newGame(); });
+    var net = setupOnline(el, {
+      key: 'sdk', title: 'Sudoku', min: 2, max: 4, rules: RULES, againLabel: 'New puzzle', emojis: ['🔥', '😱', '🤯', '👏', '😎', '🐢', '⚡', '🙏'],
+      blurb: 'Everyone gets the same puzzle at the same moment. First to solve it wins.',
+      startData: function () { var g = makeSudoku(LEVELS[level][1]); return { puz: g.puz, sol: g.sol, level: level }; },
+      onStart: function (list, x) { online = true; race.begin(list); load({ puz: x.puz, sol: x.sol }); msg.textContent = LEVELS[x.level] ? LEVELS[x.level][0] + ' puzzle — go!' : 'Go!'; },
+      onData: function (from, d) { race.onData(from, d); },
+      onState: function (d) { race.onState(d); },
+      onGone: function (id) { race.gone(id); },
+      onSolo: newGame
+    });
+    if (net) { race = makeRace(net); net.checkInvite(); }
     newGame();
-    return function () { clearInterval(timer); };
+    return function () { clearInterval(timer); if (net) net.destroy(); };
   }
 
   /* =====================================================================
@@ -1005,7 +1113,7 @@
   function loadDict() {
     if (DICT) return Promise.resolve(DICT);
     if (DICT_LOADING) return DICT_LOADING;
-    DICT_LOADING = fetch('assets/data/words.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+    DICT_LOADING = fetch('/assets/data/words.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
       DICT = {}; [3, 4, 5].forEach(function (n) { var s = new Set(j[n] || []); COMMON[n].forEach(function (w) { s.add(w); }); DICT[n] = s; }); return DICT;
     }).catch(function () {
       DICT = {}; [3, 4, 5].forEach(function (n) { DICT[n] = new Set(COMMON[n]); }); return DICT;
@@ -1032,13 +1140,15 @@
     var LEVELS = { 3: ['Easy · 3 letters', 3, 4], 4: ['Medium · 4 letters', 4, 6], 5: ['Hard · 5 letters', 4, 7] };
     var level = store('wl-level') || '4'; if (!LEVELS[level]) level = '4';
     var start, goal, chain, par, secs = 0, timer = null, done = false;
-    el.innerHTML = head('Word Ladder', 'Change one letter at a time to turn the start word into the goal. Every step must be a real word.',
-      seg('wlLvl', [['3', 'Easy'], ['4', 'Medium'], ['5', 'Hard']], level) + '<button class="btn btn-ghost btn-sm" id="wlNew">New puzzle</button>') +
-      '<div class="hud"><span class="pill">Steps <b id="wlSteps">0</b></span><span class="pill">Par <b id="wlPar">—</b></span><span class="pill">Time <b id="wlTime">0:00</b></span><span class="pill">Solved <b id="wlSolved">0</b></span></div>' +
+    var RULES = ['Change one letter at a time to turn the start word into the goal. Every step must be a real word.', 'Race your friends on the same ladder — first to reach the goal word wins. No hints online!'];
+    var online = false, race = null;
+    el.innerHTML = head('Word Ladder', RULES[0], modeSeg() +
+      '<span class="game-row solo-only">' + seg('wlLvl', [['3', 'Easy'], ['4', 'Medium'], ['5', 'Hard']], level) + '<button class="btn btn-ghost btn-sm" id="wlNew">New puzzle</button></span>') +
+      onlineFrame('<div class="hud"><span class="pill">Steps <b id="wlSteps">0</b></span><span class="pill">Par <b id="wlPar">—</b></span><span class="pill">Time <b id="wlTime">0:00</b></span><span class="pill solo-only">Solved <b id="wlSolved">0</b></span></div>' +
       '<div class="wl-target"><div class="wl-word" id="wlStart"></div><span style="color:var(--text-faint)">→</span><div class="wl-word goal" id="wlGoal"></div></div>' +
       '<div class="wl-chain" id="wlChain"></div>' +
-      '<form class="wl-form" id="wlForm" autocomplete="off"><input id="wlIn" maxlength="5" aria-label="Next word" spellcheck="false"><button class="btn btn-primary btn-sm" type="submit">Add</button><button class="btn btn-ghost btn-sm" type="button" id="wlUndo">↶ Undo</button><button class="btn btn-ghost btn-sm" type="button" id="wlHint">💡 Hint</button><button class="btn btn-ghost btn-sm" type="button" id="wlGive">Show answer</button></form>' +
-      '<div class="game-msg" id="wlMsg"></div>';
+      '<form class="wl-form" id="wlForm" autocomplete="off"><input id="wlIn" maxlength="5" aria-label="Next word" spellcheck="false"><button class="btn btn-primary btn-sm" type="submit">Add</button><button class="btn btn-ghost btn-sm" type="button" id="wlUndo">↶ Undo</button><button class="btn btn-ghost btn-sm solo-only" type="button" id="wlHint">💡 Hint</button><button class="btn btn-ghost btn-sm solo-only" type="button" id="wlGive">Show answer</button></form>' +
+      '<div class="game-msg" id="wlMsg"></div>');
     var inp = el.querySelector('#wlIn'), msg = el.querySelector('#wlMsg'), chainEl = el.querySelector('#wlChain');
     function tiles(w, cls, prevW) {
       return w.split('').map(function (c, i) {
@@ -1054,10 +1164,8 @@
       el.querySelector('#wlSteps').textContent = chain.length - 1;
       el.querySelector('#wlSolved').textContent = store('wl-solved') || 0;
     }
-    function newPuzzle() {
-      say('Loading dictionary…');
-      loadDict().then(function () {
-        var n = +level, L = LEVELS[level], common = new Set(COMMON[n].filter(function (w) { return DICT[n].has(w); }));
+    function generate(lv) {
+        var n = +lv, L = LEVELS[lv], common = new Set(COMMON[n].filter(function (w) { return DICT[n].has(w); }));
         var words = Array.from(common), tries = 0, found = null;
         while (!found && tries++ < 60) {
           var s = words[Math.floor(Math.random() * words.length)], r = bfs(s, common);
@@ -1066,15 +1174,22 @@
           if (cands.length) { var g = cands[Math.floor(Math.random() * cands.length)]; found = [s, g]; }
         }
         if (!found) found = n === 3 ? ['cat', 'dog'] : n === 4 ? ['cold', 'warm'] : ['stone', 'shale'];
-        start = found[0]; goal = found[1]; chain = [start]; done = false;
-        var full = pathTo(bfs(start, DICT[n], goal), goal);
-        par = full ? full.length - 1 : '—';
+        var full = pathTo(bfs(found[0], DICT[n], found[1]), found[1]);
+        return { start: found[0], goal: found[1], par: full ? full.length - 1 : '—' };
+    }
+    function load(pz) {
+        var n = pz.start.length;
+        start = pz.start; goal = pz.goal; par = pz.par; chain = [start]; done = false;
         el.querySelector('#wlPar').textContent = par;
         inp.maxLength = n; inp.value = ''; inp.placeholder = '?'.repeat(n);
         secs = 0; el.querySelector('#wlTime').textContent = '0:00';
         clearInterval(timer); timer = setInterval(function () { if (!done && !document.hidden) { secs++; el.querySelector('#wlTime').textContent = fmt(secs); } }, 1000);
         say(''); render();
-      });
+    }
+    function newPuzzle() {
+      online = false;
+      say('Loading dictionary…');
+      loadDict().then(function () { if (!online) load(generate(level)); });
     }
     function add(w) {
       if (done) return;
@@ -1087,6 +1202,12 @@
       if (chain.indexOf(w) >= 0) return bad('Already used that word.');
       if (!DICT[start.length].has(w)) return bad('“' + w.toUpperCase() + '” isn’t in the dictionary.');
       chain.push(w); inp.value = ''; say(''); render();
+      if (online && race) {
+        var d0 = chain.length - 1, toGo = pathTo(bfs(w, DICT[start.length], goal), goal), left = toGo ? toGo.length - 1 : par;
+        if (w === goal) { done = true; clearInterval(timer); say('🎉 You reached ' + goal.toUpperCase() + ' in ' + d0 + ' steps · ' + fmt(secs), 'win'); }
+        race.report(w === goal ? 100 : Math.min(95, 100 * (1 - left / Math.max(par, left + d0, 1))), w === goal ? fmt(secs) + ' · ' + d0 + ' steps' : d0 + ' step' + (d0 === 1 ? '' : 's'), w === goal);
+        return;
+      }
       if (w === goal) {
         done = true; clearInterval(timer);
         var steps = chain.length - 1; store('wl-solved', String(+(store('wl-solved') || 0) + 1));
@@ -1098,7 +1219,7 @@
     el.querySelector('#wlForm').addEventListener('submit', function (e) { e.preventDefault(); add(inp.value); });
     el.querySelector('#wlUndo').addEventListener('click', function () { if (!done && chain.length > 1) { chain.pop(); say(''); render(); } });
     el.querySelector('#wlHint').addEventListener('click', function () {
-      if (done) return;
+      if (done || online) return;
       var n = start.length, last = chain[chain.length - 1], used = new Set(chain);
       var set = new Set(Array.from(DICT[n]).filter(function (w) { return !used.has(w) || w === last; }));
       var p = pathTo(bfs(last, set, goal), goal);
@@ -1106,13 +1227,25 @@
       say('💡 Try “' + p[1].toUpperCase() + '” (' + (p.length - 1) + ' step' + (p.length > 2 ? 's' : '') + ' to go)');
     });
     el.querySelector('#wlGive').addEventListener('click', function () {
+      if (online) return;
       var p = pathTo(bfs(start, DICT[start.length], goal), goal);
       if (p) say('One shortest path: ' + p.map(function (w) { return w.toUpperCase(); }).join(' → '));
     });
     el.querySelector('#wlNew').addEventListener('click', newPuzzle);
     bindSeg(el.querySelector('#wlLvl'), function (v) { level = v; store('wl-level', v); newPuzzle(); });
+    var net = setupOnline(el, {
+      key: 'wl', title: 'Word Ladder', min: 2, max: 4, rules: RULES, againLabel: 'New puzzle', emojis: ['🔥', '🤔', '🤯', '👏', '😎', '📚', '⚡', '🙏'],
+      blurb: 'Everyone gets the same start and goal words. First to climb the ladder wins.',
+      startData: function () { return DICT ? generate(level) : { start: 'cold', goal: 'warm', par: 4 }; },
+      onStart: function (list, x) { online = true; race.begin(list); loadDict().then(function () { load(x); say('Go! Reach ' + x.goal.toUpperCase() + ' first.'); inp.focus({ preventScroll: true }); }); },
+      onData: function (from, d) { race.onData(from, d); },
+      onState: function (d) { race.onState(d); },
+      onGone: function (id) { race.gone(id); },
+      onSolo: newPuzzle
+    });
+    if (net) { race = makeRace(net); net.checkInvite(); }
     newPuzzle();
-    return function () { clearInterval(timer); };
+    return function () { clearInterval(timer); if (net) net.destroy(); };
   }
 
   /* =====================================================================
@@ -1122,29 +1255,35 @@
     var ICONS = [['🐍', 'Python'], ['🌐', 'HTML'], ['🎨', 'CSS'], ['⚡', 'JavaScript'], ['🐘', 'Postgres'], ['🐙', 'Git'], ['📋', 'Jira'], ['🗂️', 'Trello'], ['🤖', 'AI'], ['🖌️', 'Canva'], ['📢', 'Ads'], ['💾', 'SQLite'], ['🧩', 'Django'], ['🟢', 'Node'], ['📱', 'Xamarin'], ['♟️', 'Chess'], ['🏏', 'Cricket'], ['🚀', 'Launch']];
     var LEVELS = { easy: ['Easy', 4, 3], medium: ['Medium', 4, 4], hard: ['Hard', 6, 6] };
     var level = store('mem-level') || 'medium'; if (!LEVELS[level]) level = 'medium';
+    var RULES = ['Flip two cards at a time and find every pair of tools from my stack.', 'Take turns flipping two cards. Find a pair and you go again — whoever collects the most pairs wins.'];
     var first, lock, moves, found, total, secs, timer = null, started;
-    el.innerHTML = head('Memory Match', 'Flip two cards at a time and find every pair of tools from my stack.',
-      seg('memLvl', Object.keys(LEVELS).map(function (k) { return [k, LEVELS[k][0]]; }), level) + '<button class="btn btn-ghost btn-sm" id="memNew">Shuffle</button>') +
-      '<div class="hud"><span class="pill">Moves <b id="memMoves">0</b></span><span class="pill">Pairs <b id="memPairs">0</b></span><span class="pill">Time <b id="memTime">0:00</b></span><span class="pill">Best <b id="memBest">—</b></span></div>' +
-      '<div class="mem-grid" id="memGrid"></div><div class="game-msg" id="memMsg"></div>';
+    var online = false, P = null, deck = null, flipTimer = null, net = null;
+    el.innerHTML = head('Memory Match', RULES[0], modeSeg() +
+      '<span class="game-row solo-only">' + seg('memLvl', Object.keys(LEVELS).map(function (k) { return [k, LEVELS[k][0]]; }), level) + '<button class="btn btn-ghost btn-sm" id="memNew">Shuffle</button></span>') +
+      onlineFrame('<div class="hud solo-only"><span class="pill">Moves <b id="memMoves">0</b></span><span class="pill">Pairs <b id="memPairs">0</b></span><span class="pill">Time <b id="memTime">0:00</b></span><span class="pill">Best <b id="memBest">—</b></span></div>' +
+      '<div class="mem-grid" id="memGrid"></div><div class="game-msg" id="memMsg"></div>');
     var grid = el.querySelector('#memGrid'), msg = el.querySelector('#memMsg');
+    function cardHtml(i, face) {
+      return '<button class="mem-card" data-i="' + i + '"' + (face ? ' data-k="' + face[1] + '"' : '') + ' aria-label="Hidden card"><span class="face front">?</span><span class="face back">' + (face ? face[0] + '<small>' + face[1] + '</small>' : '') + '</span></button>';
+    }
+    function layout(cols) { grid.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)'; grid.style.maxWidth = (cols * 92) + 'px'; }
     function upd() {
       el.querySelector('#memMoves').textContent = moves; el.querySelector('#memPairs').textContent = found + '/' + total;
       var b = best('mem-' + level); el.querySelector('#memBest').textContent = b == null ? '—' : b + ' moves';
     }
     function newGame() {
+      online = false; P = null; clearTimeout(flipTimer);
       var L = LEVELS[level], cols = L[1], rows = L[2]; total = cols * rows / 2;
-      var picks = shuffle(ICONS.slice()).slice(0, total), deck = shuffle(picks.concat(picks));
-      grid.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)'; grid.style.maxWidth = (cols * 92) + 'px';
-      grid.innerHTML = deck.map(function (c) {
-        return '<button class="mem-card" data-k="' + c[1] + '" aria-label="Hidden card"><span class="face front">?</span><span class="face back">' + c[0] + '<small>' + c[1] + '</small></span></button>';
-      }).join('');
+      var picks = shuffle(ICONS.slice()).slice(0, total), d = shuffle(picks.concat(picks));
+      layout(cols);
+      grid.innerHTML = d.map(function (c, i) { return cardHtml(i, c); }).join('');
       first = null; lock = false; moves = 0; found = 0; secs = 0; started = false; msg.textContent = ''; msg.className = 'game-msg';
       clearInterval(timer); el.querySelector('#memTime').textContent = '0:00'; upd();
     }
     grid.addEventListener('click', function (e) {
-      var c = e.target.closest('.mem-card');
-      if (!c || lock || c === first || c.classList.contains('matched')) return;
+      var c = e.target.closest('.mem-card'); if (!c) return;
+      if (online) { if (P && !P.over && !P.lock && P.players[P.turn] && P.players[P.turn].id === net.me() && P.faces[+c.dataset.i] == null) net.send({ flip: +c.dataset.i }); return; }
+      if (lock || c === first || c.classList.contains('matched')) return;
       if (!started) { started = true; timer = setInterval(function () { if (!document.hidden) { secs++; el.querySelector('#memTime').textContent = fmt(secs); } }, 1000); }
       c.classList.add('flip'); c.setAttribute('aria-label', c.dataset.k);
       if (!first) { first = c; return; }
@@ -1164,8 +1303,95 @@
     });
     el.querySelector('#memNew').addEventListener('click', newGame);
     bindSeg(el.querySelector('#memLvl'), function (v) { level = v; store('mem-level', v); newGame(); });
+
+    /* ---- online: turn-based, the host holds the shuffled deck and only reveals flipped cards ---- */
+    function alive(i) { return P.players[i] && !P.gone[i]; }
+    function nextTurn() { for (var k = 1; k <= P.players.length; k++) { var j = (P.turn + k) % P.players.length; if (alive(j)) { P.turn = j; return; } } }
+    function push() { net.broadcast({ mem: P }); renderOnline(); }
+    function finish() {
+      P.over = true;
+      var top = Math.max.apply(null, P.scores.filter(function (s, i) { return alive(i); }));
+      P.winners = P.players.map(function (p, i) { return i; }).filter(function (i) { return alive(i) && P.scores[i] === top; });
+    }
+    function renderOnline() {
+      if (!P) return;
+      if (grid.dataset.round !== String(P.round)) {
+        grid.dataset.round = P.round; layout(P.cols);
+        var h2 = ''; for (var i = 0; i < P.n; i++) h2 += cardHtml(i, null); grid.innerHTML = h2;
+      }
+      Array.prototype.forEach.call(grid.children, function (c, i) {
+        var f = P.faces[i], own = P.owner[i];
+        if (f != null && !c.dataset.k) { c.dataset.k = ICONS[f][1]; c.querySelector('.back').innerHTML = ICONS[f][0] + '<small>' + ICONS[f][1] + '</small>'; }
+        if (f == null && c.dataset.k && !c.classList.contains('flip')) { delete c.dataset.k; c.querySelector('.back').innerHTML = ''; }
+        c.classList.toggle('flip', f != null);
+        c.classList.toggle('matched', own >= 0);
+        c.style.setProperty('--own', own >= 0 ? P.players[own].colorHex : '');
+        c.setAttribute('aria-label', f != null ? ICONS[f][1] : 'Hidden card');
+        if (f == null && c.dataset.k) setTimeout(function () { if (P && P.faces[i] == null) { delete c.dataset.k; c.querySelector('.back').innerHTML = ''; } }, 450);
+      });
+      var myTurn = !P.over && P.players[P.turn] && P.players[P.turn].id === net.me();
+      grid.classList.toggle('my-turn', myTurn);
+      net.board.innerHTML = P.players.map(function (p, i) {
+        return '<div class="race-row' + (P.gone[i] ? ' gone' : '') + (i === P.turn && !P.over ? ' turn' : '') + '"><span class="token" style="background:' + p.colorHex + '"></span>' +
+          '<span class="nm">' + esc(p.name) + (p.id === net.me() ? ' <small>(you)</small>' : '') + '</span><span class="race-info">' + (P.gone[i] ? 'left' : (P.over && P.winners.indexOf(i) >= 0 ? '🏆 ' : '') + P.scores[i] + ' pair' + (P.scores[i] === 1 ? '' : 's')) + '</span></div>';
+      }).join('');
+      if (P.over) {
+        var names = P.winners.map(function (i) { return P.players[i].name; });
+        var meWon = P.winners.some(function (i) { return P.players[i].id === net.me(); });
+        msg.className = 'game-msg ' + (meWon ? 'win' : 'lose');
+        msg.textContent = names.length > 1 ? '🤝 Tie between ' + names.join(' & ') + '!' : '🏆 ' + names[0] + ' wins with ' + P.scores[P.winners[0]] + ' pairs!';
+      } else {
+        msg.className = 'game-msg' + (myTurn ? ' win' : '');
+        msg.textContent = myTurn ? '👉 Your turn — flip two cards' : (P.players[P.turn] ? P.players[P.turn].name + '’s turn…' : '');
+      }
+    }
+    net = setupOnline(el, {
+      key: 'mem', title: 'Memory Match', min: 2, max: 4, rules: RULES, againLabel: 'New game', floatSel: '#memGrid',
+      emojis: ['🧠', '🔥', '😱', '👏', '😎', '🤯', '🙈', '🙏'],
+      blurb: 'Take turns on one shared board — match a pair to go again. Most pairs wins.',
+      startData: function () { return { level: level }; },
+      onStart: function (list, x) {
+        online = true; clearInterval(timer); clearTimeout(flipTimer); msg.textContent = 'Dealing…';
+        if (!net.isHost()) return;
+        var L = LEVELS[x.level] || LEVELS.medium, n = L[1] * L[2];
+        var picks = shuffle(ICONS.map(function (c, i) { return i; })).slice(0, n / 2);
+        deck = shuffle(picks.concat(picks));
+        P = { round: (P ? P.round : 0) + 1, n: n, cols: L[1], faces: deck.map(function () { return null; }), owner: deck.map(function () { return -1; }), open: [], turn: 0, lock: false, over: false, winners: [],
+          players: list, scores: list.map(function () { return 0; }), gone: list.map(function () { return false; }) };
+        push();
+      },
+      onData: function (from, d) {
+        if (!P || d == null || d.flip == null) return;
+        var idx = -1; P.players.forEach(function (p, i) { if (p.id === from) idx = i; });
+        var i = +d.flip;
+        if (P.over || P.lock || idx !== P.turn || !(i >= 0 && i < P.n) || P.owner[i] >= 0 || P.open.indexOf(i) >= 0 || P.open.length >= 2) return;
+        P.faces[i] = deck[i]; P.open.push(i);
+        if (P.open.length === 2) {
+          var a = P.open[0], b = P.open[1];
+          if (deck[a] === deck[b]) {
+            P.owner[a] = P.owner[b] = idx; P.scores[idx]++; P.open = [];
+            if (P.owner.every(function (o) { return o >= 0; })) finish();
+          } else {
+            P.lock = true;
+            flipTimer = setTimeout(function () { if (!P) return; P.faces[a] = P.faces[b] = null; P.open = []; P.lock = false; nextTurn(); push(); }, 1000);
+          }
+        }
+        push();
+      },
+      onState: function (d) { if (d && d.mem) { P = d.mem; renderOnline(); } },
+      onGone: function (id) {
+        if (!net.isHost() || !P) return;
+        P.players.forEach(function (p, i) { if (p.id === id) P.gone[i] = true; });
+        var left = P.players.filter(function (p, i) { return alive(i); });
+        if (!P.over && left.length < 2) finish();
+        else if (!alive(P.turn)) { P.open.forEach(function (i) { P.faces[i] = null; }); P.open = []; P.lock = false; nextTurn(); }
+        push();
+      },
+      onSolo: newGame
+    });
+    if (net) net.checkInvite();
     newGame();
-    return function () { clearInterval(timer); };
+    return function () { clearInterval(timer); clearTimeout(flipTimer); if (net) net.destroy(); };
   }
 
   /* =====================================================================
@@ -1175,10 +1401,12 @@
     var LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
     var diff = store('ttt-diff') || 'hard', mode = 'cpu', b, turn, over, aiTimer = null, starter = 'X';
     var score = { X: 0, O: 0, D: 0 };
-    el.innerHTML = head('Tic-Tac-Toe', 'You are X. On “Impossible” the AI uses minimax — the best you can do is draw.',
-      seg('tDiff', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Impossible'], ['pvp', '2 Players']], diff) + '<button class="btn btn-ghost btn-sm" id="tNew">New round</button>') +
-      '<div class="game-center"><div class="score-row"><div><b id="tsX">0</b><small id="tlX">You (X)</small></div><div><b id="tsD">0</b><small>Draws</small></div><div><b id="tsO">0</b><small id="tlO">AI (O)</small></div></div>' +
-      '<div class="ttt" id="tBoard"></div><div class="game-msg" id="tMsg"></div></div>';
+    var RULES = ['You are X. On “Impossible” the AI uses minimax — the best you can do is draw.', 'Play a friend on another device. The host is X; the first move alternates every round.'];
+    var P = null, net = null; // online state
+    el.innerHTML = head('Tic-Tac-Toe', RULES[0], modeSeg() +
+      '<span class="game-row solo-only">' + seg('tDiff', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Impossible'], ['pvp', '2 Players']], diff) + '<button class="btn btn-ghost btn-sm" id="tNew">New round</button></span>') +
+      onlineFrame('<div class="game-center"><div class="score-row"><div><b id="tsX">0</b><small id="tlX">You (X)</small></div><div><b id="tsD">0</b><small>Draws</small></div><div><b id="tsO">0</b><small id="tlO">AI (O)</small></div></div>' +
+      '<div class="ttt" id="tBoard"></div><div class="game-msg" id="tMsg"></div></div>');
     var board = el.querySelector('#tBoard'), msg = el.querySelector('#tMsg');
     for (var i = 0; i < 9; i++) board.appendChild(h('button', { 'data-i': i, 'aria-label': 'Square ' + (i + 1) }));
     function winner(s) {
@@ -1201,19 +1429,21 @@
       if (diff === 'medium' && Math.random() < 0.45) return rnd;
       return minimax(b.slice(), 'O', 0).i;
     }
+    function mySym() { return !P ? '' : P.ids.X === net.me() ? 'X' : P.ids.O === net.me() ? 'O' : ''; }
     function render(w) {
       Array.prototype.forEach.call(board.children, function (c, i) {
         c.className = b[i] ? b[i].toLowerCase() : '';
         if (w && w.line && w.line.indexOf(i) >= 0) c.classList.add('win');
         if (c.dataset.v !== b[i]) { c.innerHTML = b[i] ? '<span>' + b[i] + '</span>' : ''; c.dataset.v = b[i]; }
-        c.disabled = over || !!b[i] || (mode === 'cpu' && turn === 'O');
+        c.disabled = over || !!b[i] || (mode === 'cpu' && turn === 'O') || (mode === 'online' && turn !== mySym());
       });
       el.querySelector('#tsX').textContent = score.X; el.querySelector('#tsO').textContent = score.O; el.querySelector('#tsD').textContent = score.D;
-      el.querySelector('#tlX').textContent = mode === 'cpu' ? 'You (X)' : 'Player X';
-      el.querySelector('#tlO').textContent = mode === 'cpu' ? 'AI (O)' : 'Player O';
+      el.querySelector('#tlX').textContent = mode === 'cpu' ? 'You (X)' : mode === 'online' ? P.names.X + ' (X)' : 'Player X';
+      el.querySelector('#tlO').textContent = mode === 'cpu' ? 'AI (O)' : mode === 'online' ? P.names.O + ' (O)' : 'Player O';
     }
     function play(i) {
       if (over || b[i]) return;
+      if (mode === 'online') return net.send({ mv: i });
       b[i] = turn; var w = winner(b);
       if (w) {
         over = true; score[w.p]++;
@@ -1234,47 +1464,66 @@
       if (mode === 'cpu' && turn === 'O') aiTimer = setTimeout(function () { play(aiMove()); }, 450);
       starter = starter === 'X' ? 'O' : 'X';
     }
+    function solo() { P = null; mode = diff === 'pvp' ? 'pvp' : 'cpu'; score = { X: 0, O: 0, D: 0 }; starter = 'X'; newRound(); }
     board.addEventListener('click', function (e) { var c = e.target.closest('button'); if (c && !c.disabled) play(+c.dataset.i); });
     el.querySelector('#tNew').addEventListener('click', newRound);
-    bindSeg(el.querySelector('#tDiff'), function (v) {
-      diff = v; mode = v === 'pvp' ? 'pvp' : 'cpu'; store('ttt-diff', v);
-      score = { X: 0, O: 0, D: 0 }; starter = 'X'; newRound();
+    bindSeg(el.querySelector('#tDiff'), function (v) { diff = v; store('ttt-diff', v); solo(); });
+
+    /* ---- online: host is X and referees every move ---- */
+    function showOnline() {
+      mode = 'online'; b = P.b; turn = P.turn; over = P.over; score = P.score;
+      var w = P.over && !P.left ? winner(P.b) : null, me = mySym();
+      render(w);
+      if (P.left) { msg.className = 'game-msg'; msg.textContent = '👋 ' + P.left + ' left the game.'; }
+      else if (P.over) {
+        msg.className = 'game-msg ' + (w.p === 'D' ? '' : w.p === me ? 'win' : 'lose');
+        msg.textContent = w.p === 'D' ? '🤝 Draw!' : w.p === me ? '🎉 You win!' : '😵 ' + P.names[w.p] + ' wins!';
+      } else { msg.className = 'game-msg' + (turn === me ? ' win' : ''); msg.textContent = turn === me ? '👉 Your move' : P.names[turn] + ' is thinking…'; }
+      net.board.innerHTML = ['X', 'O'].map(function (s) {
+        var p = P.players.filter(function (q) { return q.id === P.ids[s]; })[0] || { colorHex: '#888' };
+        return '<div class="race-row' + (P.turn === s && !P.over ? ' turn' : '') + '"><span class="token" style="background:' + p.colorHex + '"></span><span class="nm">' + esc(P.names[s]) + (P.ids[s] === net.me() ? ' <small>(you)</small>' : '') + '</span><span class="race-info">' + s + ' · ' + P.score[s] + ' win' + (P.score[s] === 1 ? '' : 's') + '</span></div>';
+      }).join('');
+    }
+    function push() { net.broadcast({ ttt: P }); showOnline(); }
+    net = setupOnline(el, {
+      key: 'ttt', title: 'Tic-Tac-Toe', min: 2, max: 2, rules: RULES, againLabel: 'New round', floatSel: '#tBoard',
+      emojis: ['😂', '🔥', '😱', '👏', '😎', '🤔', '😤', '🙏'],
+      blurb: 'Two players, two devices. Create a room and send the link to a friend.',
+      onStart: function (list) {
+        clearTimeout(aiTimer); Array.prototype.forEach.call(board.children, function (c) { c.dataset.v = ''; c.innerHTML = ''; });
+        if (!net.isHost()) { mode = 'online'; msg.textContent = 'Starting…'; return; }
+        var same = P && P.ids.X === list[0].id && P.ids.O === list[1].id;
+        P = { b: ['', '', '', '', '', '', '', '', ''], over: false, left: '', players: list,
+          ids: { X: list[0].id, O: list[1].id }, names: { X: list[0].name, O: list[1].name },
+          score: same ? P.score : { X: 0, O: 0, D: 0 }, starter: same ? (P.starter === 'X' ? 'O' : 'X') : 'X' };
+        P.turn = P.starter;
+        push();
+      },
+      onData: function (from, d) {
+        if (!P || P.over || d == null || d.mv == null) return;
+        var s = P.ids.X === from ? 'X' : P.ids.O === from ? 'O' : '', i = +d.mv;
+        if (!s || s !== P.turn || !(i >= 0 && i < 9) || P.b[i]) return;
+        P.b[i] = s; var w = winner(P.b);
+        if (w) { P.over = true; P.score[w.p]++; } else P.turn = s === 'X' ? 'O' : 'X';
+        push();
+      },
+      onState: function (d) { if (d && d.ttt) { P = d.ttt; showOnline(); } },
+      onGone: function (id) {
+        if (!net.isHost() || !P) return;
+        var s = P.ids.X === id ? 'X' : P.ids.O === id ? 'O' : ''; if (!s) return;
+        P.over = true; P.left = P.names[s]; push();
+      },
+      onSolo: solo
     });
-    mode = diff === 'pvp' ? 'pvp' : 'cpu';
-    newRound();
-    return function () { clearTimeout(aiTimer); };
+    if (net) net.checkInvite();
+    solo();
+    return function () { clearTimeout(aiTimer); if (net) net.destroy(); };
   }
 
   /* =====================================================================
-     Picker
+     Mount the game for this page (/games/<name>.html → #gameStage[data-game])
      ===================================================================== */
-  var GAMES = { sudoku: sudoku, snakes: snakes, ladder: ladder, memory: memory, ttt: ttt };
-  var cleanup = null;
-  function open(name) {
-    if (!GAMES[name]) name = 'sudoku';
-    if (cleanup) { try { cleanup(); } catch (e) {} }
-    stage.innerHTML = '';
-    Array.prototype.forEach.call(picker.querySelectorAll('button'), function (b) { b.setAttribute('aria-selected', b.dataset.game === name); });
-    cleanup = GAMES[name](stage) || null;
-    store('last-game', name);
-  }
-  picker.addEventListener('click', function (e) { var b = e.target.closest('button[data-game]'); if (b) open(b.dataset.game); });
-  picker.addEventListener('keydown', function (e) {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    var bs = Array.prototype.slice.call(picker.querySelectorAll('button')), i = bs.indexOf(document.activeElement); if (i < 0) return;
-    e.preventDefault(); var n = bs[(i + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : bs.length - 1)) % bs.length]; n.focus(); open(n.dataset.game);
-  });
-
-  // Mount lazily when the games section approaches the viewport
-  var initial = /^#play=/.test(location.hash) ? 'snakes' : (store('last-game') || 'sudoku');
-  if (/^#play=/.test(location.hash)) [300, 1200].forEach(function (t) { setTimeout(function () { var g = document.getElementById('games'); if (g) g.scrollIntoView(); }, t); });
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); if (!stage.firstChild) open(initial); } }, { rootMargin: '400px' });
-    io.observe(stage);
-  } else open(initial);
-  if (location.hash === '#games' || /^#play=/.test(location.hash)) open(initial);
-  window.addEventListener('hashchange', function () {
-    if (!/^#play=/.test(location.hash)) return;
-    open('snakes'); var g = document.getElementById('games'); if (g) g.scrollIntoView();
-  });
+  var GAMES = { sudoku: sudoku, snakes: snakes, 'word-ladder': ladder, memory: memory, 'tic-tac-toe': ttt };
+  var fn = GAMES[stage.dataset.game];
+  if (fn) fn(stage);
 })();

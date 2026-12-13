@@ -1,4 +1,5 @@
-/* Portfolio interactions: theme, nav, reveal, counters, hero canvas, filters, form */
+/* Shared site script: nav + footer, theme, reveal, counters, hero canvas, filters, contact form.
+   Every page includes this file; each feature only runs when its elements exist. */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -8,10 +9,56 @@
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   window.siteStore = store;
 
+  /* ---------- Shared navigation + footer (edit links here once for every page) ---------- */
+  var LINKS = [
+    ['/', 'Home'],
+    ['/experience.html', 'Experience'],
+    ['/projects.html', 'Projects'],
+    ['/games.html', 'Games'],
+    ['/contact.html', 'Contact']
+  ];
+  var path = location.pathname.replace(/index\.html$/, '');
+  function isActive(href) {
+    if (href === '/') return path === '/';
+    if (href === '/games.html') return path === '/games.html' || path.indexOf('/games/') === 0;
+    return path === href || path === href.replace('.html', '');
+  }
+  var nav = $('#nav');
+  if (nav && !nav.children.length) {
+    nav.innerHTML =
+      '<div class="container">' +
+      '<a href="/" class="brand" aria-label="Saini Thapa Magar — home"><span class="brand-mark">STM</span><span>Saini<span style="color:var(--accent)">.</span></span></a>' +
+      '<ul class="nav-links" id="navLinks">' + LINKS.map(function (l) {
+        return '<li><a href="' + l[0] + '"' + (isActive(l[0]) ? ' class="active" aria-current="page"' : '') + '>' + l[1] + '</a></li>';
+      }).join('') + '</ul>' +
+      '<div class="nav-actions">' +
+      '<a class="icon-btn" href="/vault.html" aria-label="Vault (private)" title="Vault (private)"' + (path.indexOf('/vault') === 0 ? ' aria-current="page" style="border-color:var(--accent);color:var(--accent)"' : '') + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></a>' +
+      '<button class="icon-btn theme-btn" id="themeBtn" aria-label="Change theme" title="Theme: follows your system"><svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg><span class="label" id="themeLabel">System</span></button>' +
+      '<button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>' +
+      '</div></div>';
+  }
+  var foot = $('#footer');
+  if (foot && !foot.children.length) {
+    var site = 'https://sainithapamagar.com.np';
+    foot.innerHTML =
+      '<div class="container">' +
+      '<span>© ' + new Date().getFullYear() + ' Saini Thapa Magar · Bhaktapur, Nepal</span>' +
+      '<nav class="foot-links" aria-label="Footer">' + LINKS.map(function (l) { return '<a href="' + l[0] + '">' + l[1] + '</a>'; }).join('') + '<a href="/vault.html">Vault</a></nav>' +
+      '<div class="share">' +
+      '<a href="https://www.facebook.com/sharer/sharer.php?u=' + site + '" target="_blank" rel="noopener" aria-label="Share on Facebook"><i class="fa-brands fa-facebook-f"></i></a>' +
+      '<a href="https://twitter.com/intent/tweet?url=' + site + '" target="_blank" rel="noopener" aria-label="Share on X"><i class="fa-brands fa-x-twitter"></i></a>' +
+      '<a href="https://www.linkedin.com/shareArticle?mini=true&url=' + site + '" target="_blank" rel="noopener" aria-label="Share on LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>' +
+      '<a href="https://api.whatsapp.com/send?text=' + site + '" target="_blank" rel="noopener" aria-label="Share on WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>' +
+      '<button class="icon-btn" style="width:36px;height:36px;border-radius:10px" id="copyLink" aria-label="Copy link"><i class="fa-solid fa-link"></i></button>' +
+      '</div></div>';
+  }
+  if (!$('#progress')) document.body.insertAdjacentHTML('afterbegin', '<div class="progress" id="progress"></div>');
+  if (!$('#toast')) document.body.insertAdjacentHTML('beforeend', '<div class="toast" id="toast" role="status"></div>');
+
   function toast(msg) {
     var t = $('#toast'); if (!t) return;
     t.textContent = msg; t.classList.add('show');
-    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 2200);
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 2400);
   }
   window.siteToast = toast;
 
@@ -29,56 +76,55 @@
   function applyTheme(mode) {
     if (mode === 'system') { root.removeAttribute('data-theme'); store('theme', null); }
     else { root.setAttribute('data-theme', mode); store('theme', mode); }
-    $('#themeIcon').innerHTML = icons[mode];
-    $('#themeLabel').textContent = labels[mode];
-    $('#themeBtn').title = mode === 'system' ? 'Theme: follows your system (' + (mq.matches ? 'dark' : 'light') + ')' : 'Theme: ' + mode;
+    if ($('#themeIcon')) {
+      $('#themeIcon').innerHTML = icons[mode];
+      $('#themeLabel').textContent = labels[mode];
+      $('#themeBtn').title = mode === 'system' ? 'Theme: follows your system (' + (mq.matches ? 'dark' : 'light') + ')' : 'Theme: ' + mode;
+    }
     document.dispatchEvent(new CustomEvent('themechange'));
   }
   applyTheme(currentMode());
-  $('#themeBtn').addEventListener('click', function () {
+  if ($('#themeBtn')) $('#themeBtn').addEventListener('click', function () {
     var order = ['system', 'light', 'dark'];
     var next = order[(order.indexOf(currentMode()) + 1) % 3];
     applyTheme(next);
     toast(next === 'system' ? 'Theme follows your system (' + (mq.matches ? 'dark' : 'light') + ')' : labels[next] + ' theme');
   });
-  // Live-update when the visitor's OS theme changes
   var onSys = function () { if (currentMode() === 'system') applyTheme('system'); };
   if (mq.addEventListener) mq.addEventListener('change', onSys); else if (mq.addListener) mq.addListener(onSys);
 
-  /* ---------- Nav ---------- */
-  var nav = $('#nav'), links = $('#navLinks'), menuBtn = $('#menuBtn'), prog = $('#progress');
-  menuBtn.addEventListener('click', function () {
-    var open = links.classList.toggle('open');
-    menuBtn.setAttribute('aria-expanded', open);
-  });
-  $$('#navLinks a').forEach(function (a) { a.addEventListener('click', function () { links.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }); });
-  var sections = $$('main section[id]');
+  /* ---------- Nav behaviour ---------- */
+  var links = $('#navLinks'), menuBtn = $('#menuBtn'), prog = $('#progress');
+  if (menuBtn) {
+    menuBtn.addEventListener('click', function () { var open = links.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', open); });
+    $$('#navLinks a').forEach(function (a) { a.addEventListener('click', function () { links.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }); });
+  }
   function onScroll() {
     var y = window.scrollY;
-    nav.classList.toggle('scrolled', y > 10);
+    if (nav) nav.classList.toggle('scrolled', y > 10);
     var h = document.documentElement.scrollHeight - window.innerHeight;
-    prog.style.width = (h > 0 ? (y / h) * 100 : 0) + '%';
-    var cur = '';
-    sections.forEach(function (s) { if (s.offsetTop - 120 <= y) cur = s.id; });
-    $$('#navLinks a').forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + cur); });
+    if (prog) prog.style.width = (h > 0 ? (y / h) * 100 : 0) + '%';
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  /* ---------- Typed roles ---------- */
-  var roles = ['Project Manager @ Fynova Technologies', 'Product Owner @ Akshavi Inc', 'Lecturer @ Swastik College', 'Python / Django Developer', 'Chess player & problem solver'];
-  var tEl = $('#typed'), ri = 0, ci = 0, del = false;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function type() {
-    var r = roles[ri];
-    if (reduce) { tEl.textContent = r; ri = (ri + 1) % roles.length; return setTimeout(type, 2500); }
-    tEl.textContent = r.slice(0, ci);
-    if (!del && ci < r.length) { ci++; return setTimeout(type, 55); }
-    if (!del) { del = true; return setTimeout(type, 1600); }
-    if (ci > 0) { ci--; return setTimeout(type, 25); }
-    del = false; ri = (ri + 1) % roles.length; setTimeout(type, 300);
+
+  /* ---------- Typed roles (home) ---------- */
+  var tEl = $('#typed');
+  if (tEl) {
+    var roles = ['Project Manager @ Fynova Technologies', 'Product Owner @ Akshavi Inc', 'Lecturer @ Swastik College', 'Python / Django Developer', 'Chess player & problem solver'];
+    var ri = 0, ci = 0, del = false;
+    (function type() {
+      var r = roles[ri];
+      if (reduce) { tEl.textContent = r; ri = (ri + 1) % roles.length; return setTimeout(type, 2500); }
+      tEl.textContent = r.slice(0, ci);
+      if (!del && ci < r.length) { ci++; return setTimeout(type, 55); }
+      if (!del) { del = true; return setTimeout(type, 1600); }
+      if (ci > 0) { ci--; return setTimeout(type, 25); }
+      del = false; ri = (ri + 1) % roles.length; setTimeout(type, 300);
+    })();
   }
-  type();
 
   /* ---------- Reveal, counters, bars ---------- */
   function countUp(el) {
@@ -86,22 +132,19 @@
     function step(ts) { if (!start) start = ts; var p = Math.min((ts - start) / 1200, 1); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); }
     requestAnimationFrame(step);
   }
+  function revealNow(el) {
+    el.classList.add('in');
+    $$('.count', el).forEach(countUp);
+    $$('.bar', el).forEach(function (b) { $('.bar-fill', b).style.width = b.dataset.v + '%'; });
+  }
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        var el = e.target; el.classList.add('in');
-        $$('.count', el).forEach(countUp);
-        $$('.bar', el).forEach(function (b) { $('.bar-fill', b).style.width = b.dataset.v + '%'; });
-        io.unobserve(el);
-      });
+      entries.forEach(function (e) { if (e.isIntersecting) { revealNow(e.target); io.unobserve(e.target); } });
     }, { threshold: 0.12 });
     $$('.reveal').forEach(function (el) { io.observe(el); });
-  } else {
-    $$('.reveal').forEach(function (el) { el.classList.add('in'); });
-  }
+  } else $$('.reveal').forEach(revealNow);
 
-  /* ---------- Hero tilt ---------- */
+  /* ---------- Hero tilt + particle network (home) ---------- */
   var card = $('#heroCard');
   if (card && !reduce) {
     card.addEventListener('mousemove', function (e) {
@@ -110,18 +153,16 @@
     });
     card.addEventListener('mouseleave', function () { card.style.transform = ''; });
   }
-
-  /* ---------- Hero particle network (theme aware, follows pointer) ---------- */
   var cv = $('#hero-canvas');
   if (cv && cv.getContext) {
     var ctx = cv.getContext('2d'), W = 0, H = 0, pts = [], mouse = { x: -999, y: -999 }, dpr = Math.min(window.devicePixelRatio || 1, 2), col = {}, running = true;
-    function readCols() { var cs = getComputedStyle(root); col.a = cs.getPropertyValue('--accent').trim(); col.b = cs.getPropertyValue('--accent-2').trim(); col.line = isDark() ? '255,255,255' : '20,18,30'; }
-    function size() {
+    var readCols = function () { var cs = getComputedStyle(root); col.a = cs.getPropertyValue('--accent').trim(); col.b = cs.getPropertyValue('--accent-2').trim(); col.line = isDark() ? '255,255,255' : '20,18,30'; };
+    var size = function () {
       W = cv.offsetWidth; H = cv.offsetHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       var n = Math.round(Math.min(90, (W * H) / 16000)); pts = [];
       for (var i = 0; i < n; i++) pts.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .4, vy: (Math.random() - .5) * .4, r: Math.random() * 1.8 + .8, c: Math.random() > .5 });
-    }
-    function frame() {
+    };
+    var frame = function () {
       if (!running) return;
       ctx.clearRect(0, 0, W, H);
       for (var i = 0; i < pts.length; i++) {
@@ -138,11 +179,11 @@
       }
       ctx.globalAlpha = 1;
       requestAnimationFrame(frame);
-    }
+    };
     readCols(); size(); frame();
     window.addEventListener('resize', size);
     document.addEventListener('themechange', readCols);
-    var hero = $('#home');
+    var hero = cv.parentNode;
     hero.addEventListener('pointermove', function (e) { var r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
     hero.addEventListener('pointerleave', function () { mouse.x = mouse.y = -999; });
     if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { var was = running; running = en[0].isIntersecting; if (running && !was) frame(); }).observe(hero);
@@ -174,7 +215,7 @@
 
   /* ---------- Contact form (Netlify Forms) ---------- */
   var form = $('#contactForm'), status = $('#formStatus');
-  form.addEventListener('submit', function (e) {
+  if (form) form.addEventListener('submit', function (e) {
     e.preventDefault();
     status.className = 'form-status'; status.textContent = 'Sending…';
     var body = new URLSearchParams(new FormData(form)).toString();
@@ -189,10 +230,10 @@
       });
   });
 
-  /* ---------- Footer ---------- */
-  $('#year').textContent = new Date().getFullYear();
-  $('#copyLink').addEventListener('click', function () {
-    var url = 'https://sainithapamagar.com.np';
+  /* ---------- Footer copy link ---------- */
+  var copy = $('#copyLink');
+  if (copy) copy.addEventListener('click', function () {
+    var url = location.href.split('#')[0];
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('Link copied'); }, function () { toast(url); });
     else toast(url);
   });

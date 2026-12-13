@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /vault.html
+Disallow: /api/
+Sitemap: https://sainithapamagar.com.np/sitemap.xml

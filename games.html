@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Games — Saini Thapa Magar</title>
+  <meta name="description" content="Five browser games built from scratch — Sudoku, Snakes & Ladders, Word Ladder, Memory Match and Tic-Tac-Toe. Play solo or invite friends online.">
+  <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c0b10" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Games — Saini Thapa Magar">
+  <meta property="og:description" content="Five browser games built from scratch — Sudoku, Snakes & Ladders, Word Ladder, Memory Match and Tic-Tac-Toe. Play solo or invite friends online.">
+  <meta property="og:url" content="https://sainithapamagar.com.np/games.html">
+  <meta property="og:image" content="https://sainithapamagar.com.np/assets/profile.jpg">
+  <link rel="canonical" href="https://sainithapamagar.com.np/games.html">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () { try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {} })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css?v=10">
+  <script src="https://kit.fontawesome.com/071ff2c21e.js" crossorigin="anonymous" defer></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-03LGQMDQFR"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-03LGQMDQFR');
+  </script>
+</head>
+<body>
+  <header class="nav" id="nav"></header>
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="kicker">Arcade</span>
+        <h1>Play a game</h1>
+        <p>Built from scratch in vanilla JavaScript. Every game works solo — and online: create a room, share the link, and play from different devices.</p>
+      </div>
+    </section>
+    <section class="pt-0">
+      <div class="container">
+        <div class="games-grid">
+          <a class="card game-card reveal" href="/games/sudoku.html">
+            <span class="g-ico">🔢</span>
+            <span class="gc-body"><strong>Sudoku</strong><span>4 difficulty levels — or race friends on the same puzzle.</span></span>
+            <span class="gc-tags"><span class="chip">Solo</span><span class="chip accent">🌐 Online</span></span>
+          </a>
+          <a class="card game-card reveal" href="/games/snakes.html">
+            <span class="g-ico">🎲</span>
+            <span class="gc-body"><strong>Snakes &amp; Ladders</strong><span>2–4 players, toxic snakes, online rooms.</span></span>
+            <span class="gc-tags"><span class="chip">Solo</span><span class="chip accent">🌐 Online</span></span>
+          </a>
+          <a class="card game-card reveal" href="/games/word-ladder.html">
+            <span class="g-ico">🔤</span>
+            <span class="gc-body"><strong>Word Ladder</strong><span>Change one letter at a time — race friends to the goal word.</span></span>
+            <span class="gc-tags"><span class="chip">Solo</span><span class="chip accent">🌐 Online</span></span>
+          </a>
+          <a class="card game-card reveal" href="/games/memory.html">
+            <span class="g-ico">🧠</span>
+            <span class="gc-body"><strong>Memory Match</strong><span>Find the pairs — take turns with friends online.</span></span>
+            <span class="gc-tags"><span class="chip">Solo</span><span class="chip accent">🌐 Online</span></span>
+          </a>
+          <a class="card game-card reveal" href="/games/tic-tac-toe.html">
+            <span class="g-ico">❌</span>
+            <span class="gc-body"><strong>Tic-Tac-Toe</strong><span>Beat the minimax AI — or a friend on another device.</span></span>
+            <span class="gc-tags"><span class="chip">Solo</span><span class="chip accent">🌐 Online</span></span>
+          </a>
+        </div>
+        <div class="card how-online reveal">
+          <h3>🌐 How online play works</h3>
+          <ol>
+            <li>Open a game and switch to <b>Online</b>.</li>
+            <li>Enter your name, pick a colour and <b>Create room</b>.</li>
+            <li>Share the 5-letter code or invite link — friends join from their own phone or computer.</li>
+            <li>Everyone taps <b>Ready</b>, then the host starts the game. Chat and emoji reactions included.</li>
+          </ol>
+          <p>Devices connect directly to each other (peer-to-peer). The host’s tab must stay open during the game. A few strict mobile or office networks may block direct connections.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <footer id="footer"></footer>
+  <script src="/js/main.js?v=10"></script>
+</body>
+</html>
